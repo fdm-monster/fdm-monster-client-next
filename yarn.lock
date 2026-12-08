@@ -908,7 +908,7 @@ __metadata:
     "@sentry/tracing": "npm:7.120.4"
     "@sentry/vite-plugin": "npm:5.4.1"
     "@sentry/vue": "npm:10.78.0"
-    "@tanstack/vue-query": "npm:5.108.4"
+    "@tanstack/vue-query": "npm:5.108.6"
     "@testing-library/vue": "npm:8.1.0"
     "@types/js-yaml": "npm:4.0.9"
     "@types/jsdom": "npm:30.0.0"
@@ -1933,19 +1933,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/query-core@npm:5.108.4":
-  version: 5.108.4
-  resolution: "@tanstack/query-core@npm:5.108.4"
-  checksum: 10c0/3ea20c613e0800b82ccee872a3946b8030156003b8cc15a9c6615b6ce1bd49e4c77935585353f7409a2168c52fc2c02f2d0b619637e77d4f0028f270fb64f17e
+"@tanstack/query-core@npm:5.108.6":
+  version: 5.108.6
+  resolution: "@tanstack/query-core@npm:5.108.6"
+  checksum: 10c0/5daf8b0b041c0abc37887a93f3e4ecaac02b3edad628ff35dfce25dda9a0dc7a8629181c49bd16df85b19ed4f6c178ad8c360f8b024ab0140a9c10083b8ec4d6
   languageName: node
   linkType: hard
 
-"@tanstack/vue-query@npm:5.108.4":
-  version: 5.108.4
-  resolution: "@tanstack/vue-query@npm:5.108.4"
+"@tanstack/vue-query@npm:5.108.6":
+  version: 5.108.6
+  resolution: "@tanstack/vue-query@npm:5.108.6"
   dependencies:
     "@tanstack/match-sorter-utils": "npm:^9.1.2"
-    "@tanstack/query-core": "npm:5.108.4"
+    "@tanstack/query-core": "npm:5.108.6"
     "@vue/devtools-api": "npm:^6.6.3"
     vue-demi: "npm:^0.14.10"
   peerDependencies:
@@ -1954,7 +1954,7 @@ __metadata:
   peerDependenciesMeta:
     "@vue/composition-api":
       optional: true
-  checksum: 10c0/e3fb2a14822478374f24905af6c0b8d1154595e65041effbe63de426195b6dee170af4f2df1b31bcf57f326900b6d7af36b0926ce435cb30a7f2cbdb842926eb
+  checksum: 10c0/47e8d5dc6871938b3c937776574352e5b4f9142dc2fa47eaff74f33035b589bf165b1c5e91380fc42d156f7ba52641b1707dc6e3df67d5a24ac59cb5a359d3bb
   languageName: node
   linkType: hard
 
