@@ -168,7 +168,28 @@
                 </v-chip>
               </template>
             </template>
-            <span v-else class="text-medium-emphasis">-</span>
+            <span v-else-if="!item.metadata?.filamentColors?.length" class="text-medium-emphasis">-</span>
+            <div
+              v-if="item.metadata?.filamentColors?.length"
+              class="d-flex flex-wrap ga-1 mt-1"
+              data-testid="filament-colors"
+            >
+              <v-tooltip
+                v-for="(color, idx) in item.metadata.filamentColors"
+                :key="idx"
+                :text="color"
+                location="top"
+              >
+                <template #activator="{ props }">
+                  <span
+                    v-bind="props"
+                    class="filament-color-dot"
+                    :style="{ backgroundColor: color }"
+                    :aria-label="`Filament color ${color}`"
+                  />
+                </template>
+              </v-tooltip>
+            </div>
           </template>
 
           <!-- Temperatures Column -->
@@ -566,6 +587,14 @@ const openQueueDialog = (file: FileMetadata) => {
 <style scoped>
 .files-table {
   background-color: transparent;
+}
+
+.filament-color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--v-border-color), 0.6);
 }
 
 .upload-drop-zone {
