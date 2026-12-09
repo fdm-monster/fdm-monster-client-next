@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useOverlayStore } from "@/store/overlay.store";
 import { useSnackbar } from "@/shared/snackbar.composable";
+
+const { t } = useI18n()
 
 const appLoaderStore = useOverlayStore();
 const snackbar = useSnackbar();
@@ -12,8 +15,8 @@ function reloadPage() {
 function copyError() {
   navigator.clipboard.writeText(JSON.stringify(appLoaderStore.errorCaught))
   snackbar.openInfoMessage({
-    title: 'Copied',
-    subtitle: 'Error copied to clipboard'
+    title: t('errorState.copied'),
+    subtitle: t('errorState.copiedSubtitle')
   })
 }
 </script>
@@ -34,9 +37,9 @@ function copyError() {
         >
           error_outline
         </v-icon>
-        <h1 class="text-h4 font-weight-bold mb-3">Server Error</h1>
+        <h1 class="text-h4 font-weight-bold mb-3">{{ t('errors.serverError') }}</h1>
         <p class="text-body-1 text-medium-emphasis mb-0">
-          The server returned an unexpected response. Please check your configuration and logs.
+          {{ t('errorState.subtitle') }}
         </p>
       </div>
 
@@ -45,13 +48,13 @@ function copyError() {
           <v-expansion-panel-title>
             <div class="d-flex align-center">
               <v-icon class="mr-2">bug_report</v-icon>
-              Error Details
+              {{ t('errorState.details') }}
             </div>
           </v-expansion-panel-title>
           <v-expansion-panel-text>
             <v-card variant="outlined" class="pa-4">
               <div class="mb-3">
-                <strong>Error:</strong>
+                <strong>{{ t('errorState.error') }}:</strong>
                 <pre class="text-caption mt-1">{{ JSON.stringify(appLoaderStore.errorCaught, null, 2) }}</pre>
               </div>
               <div v-if="appLoaderStore.errorUrl" class="mb-3">
@@ -59,7 +62,7 @@ function copyError() {
                 <code class="text-caption">{{ appLoaderStore.errorUrl }}</code>
               </div>
               <div v-if="appLoaderStore.errorResponse" class="mb-3">
-                <strong>Response:</strong>
+                <strong>{{ t('errorState.response') }}:</strong>
                 <pre class="text-caption mt-1">{{ appLoaderStore.errorResponse }}</pre>
               </div>
             </v-card>
@@ -76,7 +79,7 @@ function copyError() {
           class="px-8"
         >
           <v-icon class="mr-2">refresh</v-icon>
-          Reload Page
+          {{ t('errorState.reload') }}
         </v-btn>
 
         <div class="d-flex ga-3 flex-wrap justify-center">
@@ -86,7 +89,7 @@ function copyError() {
             @click="copyError()"
           >
             <v-icon class="mr-2">content_copy</v-icon>
-            Copy Error
+            {{ t('errorState.copy') }}
           </v-btn>
 
           <v-btn
@@ -96,7 +99,7 @@ function copyError() {
             target="_blank"
           >
             <v-icon class="mr-2">menu_book</v-icon>
-            Documentation
+            {{ t('common.documentation') }}
           </v-btn>
 
           <v-btn
@@ -106,7 +109,7 @@ function copyError() {
             target="_blank"
           >
             <v-icon class="mr-2">chat</v-icon>
-            Get Support
+            {{ t('errorState.support') }}
           </v-btn>
         </div>
       </div>

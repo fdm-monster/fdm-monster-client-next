@@ -2,16 +2,14 @@
   <v-card>
     <v-card-text>
       <v-alert v-if="!loginEnabled" color="primary" variant="tonal" class="mb-4">
-        Login is currently disabled. To adjust your username and password,
-        please enable that setting at the Server Protection settings page.
-        Then log in and visit this page.
+        {{ t('account.loginDisabled') }}
       </v-alert>
 
-      <SettingSection title="Change Username" :usecols="false">
+      <SettingSection :title="t('account.changeUsername')" :usecols="false">
         <v-text-field
           v-model="formData.username"
           :disabled="!loginEnabled"
-          label="Fill in your username"
+          :label="t('account.usernameLabel')"
         />
         <v-btn
           :disabled="!loginEnabled"
@@ -19,35 +17,35 @@
           class="mt-2"
           @click="changeUsername()"
         >
-          Change username
+          {{ t('account.changeUsernameButton') }}
         </v-btn>
       </SettingSection>
 
       <v-divider />
 
-      <SettingSection title="Change Password" :usecols="false">
+      <SettingSection :title="t('account.changePassword')" :usecols="false">
         <v-text-field
           v-model="formData.oldPassword"
           :disabled="!loginEnabled"
-          placeholder="Old password"
+          :placeholder="t('account.oldPassword')"
           type="password"
-          label="Old Password"
+          :label="t('account.oldPassword')"
           class="mb-3"
         />
         <v-text-field
           v-model="formData.newPassword"
           :disabled="!loginEnabled"
-          placeholder="New password"
+          :placeholder="t('account.newPassword')"
           type="password"
-          label="New Password"
+          :label="t('account.newPassword')"
           class="mb-3"
         />
         <v-text-field
           v-model="formData.repeatPassword"
           :disabled="!loginEnabled"
-          placeholder="Repeat new password"
+          :placeholder="t('account.repeatNewPassword')"
           type="password"
-          label="Repeat New Password"
+          :label="t('account.repeatNewPassword')"
           class="mb-3"
         />
         <v-btn
@@ -55,7 +53,7 @@
           color="primary"
           @click="changePassword()"
         >
-          Change password
+          {{ t('account.changePasswordButton') }}
         </v-btn>
       </SettingSection>
     </v-card-text>
@@ -63,6 +61,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { useProfileStore } from '@/store/profile.store'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -72,6 +71,8 @@ import { useAuthStore } from '@/store/auth.store'
 import { routeToLogin } from '@/router/utils'
 import { useSettingsStore } from '@/store/settings.store'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const settingsStore = useSettingsStore()
 const profileStore = useProfileStore()
@@ -98,23 +99,23 @@ onMounted(async () => {
 
 async function changeUsername() {
   if (!userId.value?.toString()?.length) {
-    snackbar.openErrorMessage({ title: 'User not loaded' })
+    snackbar.openErrorMessage({ title: t('account.userNotLoaded') })
     return
   }
   await UserService.changeUsername(userId.value, formData.value.username)
 
   await profileStore.getProfile()
   formData.value.username = profileStore.username as string
-  snackbar.openInfoMessage({ title: 'Username changed' })
+  snackbar.openInfoMessage({ title: t('account.usernameChanged') })
 }
 
 async function changePassword() {
   if (!userId.value?.toString()?.length) {
-    snackbar.openErrorMessage({ title: 'User not loaded' })
+    snackbar.openErrorMessage({ title: t('account.userNotLoaded') })
     return
   }
   if (formData.value.newPassword !== formData.value.repeatPassword) {
-    snackbar.openErrorMessage({ title: 'Passwords do not match' })
+    snackbar.openErrorMessage({ title: t('setup.passwordsDontMatch') })
     return
   }
   await UserService.changePassword(
@@ -125,7 +126,7 @@ async function changePassword() {
   formData.value.oldPassword = ''
   formData.value.newPassword = ''
   formData.value.repeatPassword = ''
-  snackbar.openInfoMessage({ title: 'Password changed' })
+  snackbar.openInfoMessage({ title: t('account.passwordChanged') })
   await authStore.logout(true)
   await routeToLogin(router)
 }

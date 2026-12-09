@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { i18n } from '@/plugins/i18n'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
 import { nextTick } from 'vue'
@@ -81,7 +82,7 @@ describe('ManageTagsDialog - Tag Rename Functionality', () => {
 
     wrapper = mount(ManageTagsDialog, {
       global: {
-        plugins: [pinia, vuetify, router, [VueQueryPlugin, { queryClient }]]
+        plugins: [pinia, vuetify, router, i18n, [VueQueryPlugin, { queryClient }]]
       }
     })
   })

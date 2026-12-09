@@ -23,7 +23,7 @@
 
       <v-card-text>
         <div class="d-flex align-center mb-4">
-          <h4 class="text-h6">Printer type</h4>
+          <h4 class="text-h6">{{ t('printerDialog.printerType') }}</h4>
           <v-btn
             v-if="!hasAllPrinterTypes"
             variant="text"
@@ -32,7 +32,7 @@
             class="ml-2"
             @click="openExperimentalSettings"
           >
-            Enable more types
+            {{ t('printerDialog.enableMoreTypes') }}
           </v-btn>
         </div>
         <v-select
@@ -40,7 +40,7 @@
           :items="serviceTypes"
           item-title="name"
           item-value="type"
-          label="Select printer type*"
+          :label="t('printerDialog.selectType') + '*'"
           class="mb-4"
           required
         >
@@ -80,15 +80,15 @@
                   :counter="printerNameRules.max"
                   autofocus
                   class="ma-1"
-                  label="Printer name*"
+                  :label="t('printerDialog.name') + '*'"
                   required
                 />
               </v-col>
               <v-col>
                 <v-checkbox
                   v-model="formData.enabled"
-                  hint="Disabling makes the printer passive"
-                  label="Enabled*"
+                  :hint="t('printerDialog.enabledHint')"
+                  :label="t('printerDialog.enabled') + '*'"
                   persistent-hint
                   required
                 />
@@ -98,8 +98,8 @@
             <v-text-field
               v-model="formData.printerURL"
               class="ma-1"
-              hint="F.e. 'octopi.local' or 'https://my.printer.com'"
-              label="Printer URL*"
+              :hint="t('printerDialog.urlHint')"
+              :label="t('printerDialog.url') + '*'"
             />
 
             <v-text-field
@@ -107,11 +107,11 @@
               v-model="formData.apiKey"
               :counter="apiKeyRules.length"
               class="ma-1"
-              hint="User or Application Key with 32 or 43 characters (Global API key will fail)"
+              :hint="t('printerDialog.apiKeyHint')"
               :label="
                 formData.printerType === OctoPrintType || formData.printerType === MoonrakerType
-                  ? 'API Key (required)*'
-                  : 'API Key (unsupported)'
+                  ? t('printerDialog.apiKeyRequired') + '*'
+                  : t('printerDialog.apiKeyUnsupported')
               "
               persistent-hint
               required
@@ -121,8 +121,8 @@
               v-if="formData.printerType === PrusaLinkType || formData.printerType === BambuType"
               v-model="formData.username"
               class="ma-1"
-              :hint="formData.printerType === BambuType ? 'Serial number from printer' : 'Username (often \'maker\')'"
-              :label="formData.printerType === BambuType ? 'Serial' : 'Username'"
+              :hint="formData.printerType === BambuType ? t('printerDialog.serialHint') : t('printerDialog.usernameHint')"
+              :label="formData.printerType === BambuType ? t('printerDialog.serial') : t('printerDialog.username')"
               persistent-hint
               required
             />
@@ -131,8 +131,8 @@
               v-if="formData.printerType === PrusaLinkType || formData.printerType === BambuType"
               v-model="formData.password"
               class="ma-1"
-              :hint="formData.printerType === BambuType ? 'Access code from printer settings' : 'Password (visit your printer settings)'"
-              :label="formData.printerType === BambuType ? 'AccessCode' : 'Password'"
+              :hint="formData.printerType === BambuType ? t('printerDialog.accessCodeHint') : t('printerDialog.passwordHint')"
+              :label="formData.printerType === BambuType ? t('printerDialog.accessCode') : t('printerDialog.password')"
               persistent-hint
               required
             />
@@ -142,7 +142,7 @@
             v-if="showChecksPanel"
             :cols="4"
           >
-            <v-btn @click="showChecksPanel = false"> Hide checks</v-btn>
+            <v-btn @click="showChecksPanel = false"> {{ t('printerDialog.hideChecks') }}</v-btn>
           </PrinterChecksPanel>
         </v-row>
         <v-alert
@@ -152,12 +152,12 @@
           variant="tonal"
         >
           <div class="d-flex flex-column">
-            <strong>Connection Error</strong>
+            <strong>{{ t('printerDialog.connectionError') }}</strong>
             <span class="mt-2">{{ printerValidationError }}</span>
             <v-checkbox
               v-model="forceSavePrinter"
               color="warning"
-              label="Force save"
+              :label="t('printerDialog.forceSave')"
               class="mt-2"
             />
           </div>
@@ -174,7 +174,7 @@
               size="20"
               class="mr-3"
             />
-            <span>Validating printer connection...</span>
+            <span>{{ t('printerDialog.validating') }}</span>
           </div>
         </v-alert>
         <v-alert
@@ -182,7 +182,7 @@
           class="my-3"
           color="info"
         >
-          Duplicating printer...
+          {{ t('printerDialog.duplicating') }}
           <v-progress-circular
             class="ml-2"
             indeterminate
@@ -191,13 +191,13 @@
         </v-alert>
       </v-card-text>
       <v-card-actions>
-        <em class="text-red"> * indicates required field </em>
+        <em class="text-red"> {{ t('common.requiredHint') }} </em>
         <v-spacer/>
         <v-btn
           variant="text"
           @click="closeDialog()"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
         <v-btn
           v-if="isUpdating"
@@ -207,7 +207,7 @@
           variant="text"
           @click="duplicatePrinter()"
         >
-          Duplicate
+          {{ t('printerDialog.duplicate') }}
         </v-btn>
         <v-btn
           :disabled="!isValid()"
@@ -215,7 +215,7 @@
           variant="text"
           @click="testPrinter()"
         >
-          Test connection
+          {{ t('printerDialog.testConnection') }}
         </v-btn>
 
         <v-btn
@@ -232,6 +232,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { generateInitials } from "@/shared/noun-adjectives.data";
@@ -260,6 +261,8 @@ import {
 import PrinterChecksPanel from "@/components/Generic/Dialogs/PrinterChecksPanel.vue";
 import { useFloorStore } from "@/store/floor.store";
 import { captureException } from "@sentry/vue";
+
+const { t } = useI18n()
 
 const router = useRouter();
 
@@ -368,26 +371,27 @@ const isUpdating = computed(() => {
 
 const dialogTitle = computed(() => {
   if (isDuplicating.value && duplicatedFromName.value) {
-    return `Duplicating from "${ duplicatedFromName.value }"`
+    return t('printerDialog.duplicatingFrom', { name: duplicatedFromName.value })
   }
 
   if (isUpdating.value) {
-    return 'Updating Printer'
+    return t('printerDialog.updating')
   }
 
   const ctx = dialog.context()
   if (ctx?.floorId) {
     const floor = floorStore.floors.find(f => f.id === ctx.floorId)
     if (floor) {
-      return `Add Printer to ${ floor.name }`
+      return t('printerDialog.addToFloor', { floor: floor.name })
     }
   }
 
-  return 'New Printer'
+  return t('printerDialog.newPrinter')
 });
 
 const submitButtonText = computed(() => {
-  return (forceSavePrinter.value ? "Force " : "") + (isUpdating.value ? "Save" : "Create");
+  if (forceSavePrinter.value) return isUpdating.value ? t('printerDialog.forceSaveButton') : t('printerDialog.forceCreateButton');
+  return isUpdating.value ? t('common.save') : t('common.create');
 });
 
 const avatarInitials = computed(() => {
@@ -444,7 +448,7 @@ const isValid = () => {
 async function createPrinter(newPrinterData: CreatePrinter) {
   const printer = await printersStore.createPrinter(newPrinterData, forceSavePrinter.value);
   snackbar.openInfoMessage({
-    title: `Printer ${ newPrinterData.name } created`,
+    title: t('printerDialog.created', { name: newPrinterData.name }),
   });
   return printer;
 }
@@ -461,7 +465,7 @@ async function updatePrinter(updatedPrinter: CreatePrinter) {
   );
 
   snackbar.openInfoMessage({
-    title: `Printer ${ updatedPrinter.name } updated`,
+    title: t('printerDialog.updated', { name: updatedPrinter.name }),
   });
 
   return printer;

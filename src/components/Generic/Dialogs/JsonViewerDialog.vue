@@ -21,11 +21,14 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import BaseDialog from "@/components/Generic/Dialogs/BaseDialog.vue";
 import { computed } from "vue";
 import { DialogName } from "./dialog.constants";
 import { useDialog } from "@/shared/dialog.composable";
 import { useSnackbar } from "@/shared/snackbar.composable";
+
+const { t } = useI18n()
 
 const dialogId = DialogName.JsonViewerDialog;
 const dialog = useDialog(dialogId);
@@ -38,7 +41,7 @@ const title = computed(() => {
 
 const formattedJson = computed(() => {
   const ctx = dialog.context();
-  if (!ctx?.data) return "No data";
+  if (!ctx?.data) return t('json.noData');
   try {
     return JSON.stringify(ctx.data, null, 2);
   } catch {
@@ -53,9 +56,9 @@ function closeDialog() {
 async function copyToClipboard() {
   try {
     await navigator.clipboard.writeText(formattedJson.value);
-    snackbar.info("Copied to clipboard");
+    snackbar.info(t('json.copied'));
   } catch {
-    snackbar.error("Failed to copy to clipboard");
+    snackbar.error(t('json.copyFailed'));
   }
 }
 </script>

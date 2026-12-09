@@ -17,7 +17,7 @@
             <v-stepper-item
               :complete="stepper > 1"
               :value="1"
-              title="Introduction"
+              :title="t('setup.stepIntro')"
             />
 
             <v-divider/>
@@ -25,14 +25,14 @@
             <v-stepper-item
               :complete="stepper > 2"
               :value="2"
-              title="Login & Registration"
+              :title="t('setup.stepLogin')"
             />
 
             <v-divider/>
 
             <v-stepper-item
               :value="3"
-              title="What's Next?"
+              :title="t('setup.stepNext')"
             />
           </v-stepper-header>
 
@@ -43,7 +43,7 @@
                 <div class="d-flex align-center justify-center mb-4">
                   <img
                     class="rounded-pill"
-                    alt="User setting up software"
+                    :alt="t('setup.imageAlt')"
                     src="/img/OIG.jpg"
                     style="opacity: 0.7"
                     width="80"
@@ -52,8 +52,8 @@
                   <h1 class="text-h3 ml-4">FDM Monster</h1>
                 </div>
                 <p class="text-subtitle-1 text-medium-emphasis">
-                  Welcome! Let's set up your 3D printing farm management system. <br/>
-                  Choose an option below.
+                  {{ t('setup.welcome') }} <br/>
+                  {{ t('setup.chooseOption') }}
                 </p>
               </div>
 
@@ -63,9 +63,9 @@
                 <v-col cols="12" md="6">
                   <div class="setup-option-box pa-8">
                     <div class="text-center mb-8">
-                      <h2 class="text-h5 mb-2">Start Setup</h2>
+                      <h2 class="text-h5 mb-2">{{ t('setup.start') }}</h2>
                       <p class="text-body-2 text-medium-emphasis">
-                        Configure your FDM Monster server step by step with the setup wizard.
+                        {{ t('setup.startHint') }}
                       </p>
                     </div>
 
@@ -76,7 +76,7 @@
                       @click="stepper = 2"
                     >
                       <v-icon start>rocket_launch</v-icon>
-                      START SETUP
+                      {{ t('setup.start').toUpperCase() }}
                     </v-btn>
                   </div>
                 </v-col>
@@ -85,9 +85,9 @@
                 <v-col cols="12" md="6">
                   <div class="setup-option-box pa-8" style="overflow: visible;">
                     <div class="text-center mb-6">
-                      <h2 class="text-h5 mb-1">Import Backup</h2>
+                      <h2 class="text-h5 mb-1">{{ t('setup.importBackup') }}</h2>
                       <p class="text-body-2 text-medium-emphasis">
-                        A .yaml/.yml file is required
+                        {{ t('setup.yamlRequired') }}
                       </p>
                     </div>
 
@@ -95,7 +95,7 @@
                       <v-file-input
                         v-model="yamlFile"
                         accept=".yaml,.yml"
-                        label="Select YAML file"
+                        :label="t('setup.selectYaml')"
                         variant="outlined"
                         prepend-icon=""
                         density="default"
@@ -139,13 +139,13 @@
                       @click="importYaml()"
                     >
                       <v-icon start>upload</v-icon>
-                      IMPORT CONFIGURATION
+                      {{ t('setup.importConfig').toUpperCase() }}
                     </v-btn>
 
                     <div class="d-flex align-start" style="gap: 8px;">
                       <v-icon size="small" color="info">info</v-icon>
                       <div class="text-caption text-medium-emphasis" style="line-height: 1.4;">
-                        This will skip the wizard and restore your configuration.
+                        {{ t('setup.importHint') }}
                       </div>
                     </div>
                   </div>
@@ -161,12 +161,12 @@
             <v-stepper-window-item :value="2">
               <div class="setup-option-box ma-6 pa-8">
                 <div class="d-flex flex-column align-center" style="max-width: 500px; margin: 0 auto;">
-                  <h2 class="text-h5 mb-4 text-center">Login Configuration</h2>
+                  <h2 class="text-h5 mb-4 text-center">{{ t('setup.loginConfig') }}</h2>
 
                   <v-form v-model="formValid" class="w-100">
                 <v-switch
                   v-model="formStep1.loginRequired"
-                  label="Enable Login"
+                  :label="t('setup.enableLogin')"
                   color="primary"
                   density="compact"
                   hide-details
@@ -180,7 +180,7 @@
                 >
                   <div class="text-caption">
                     <v-icon size="x-small" class="mr-1">{{ formStep1.loginRequired ? 'check' : 'warning' }}</v-icon>
-                    {{ formStep1.loginRequired ? 'Login is required for all users.' : 'No login required. Admin role assumed.' }}
+                    {{ formStep1.loginRequired ? t('setup.loginRequired') : t('setup.loginNotRequired') }}
                   </div>
                 </v-alert>
 
@@ -193,13 +193,13 @@
                 >
                   <div class="text-caption">
                     <v-icon size="x-small" class="mr-1">security</v-icon>
-                    Server may be publicly exposed. Carefully evaluate <strong>Enable Login</strong>.
+                    {{ t('setup.exposedWarning') }} <strong>{{ t('setup.enableLogin') }}</strong>.
                   </div>
                 </v-alert>
 
                 <v-switch
                   v-model="formStep1.registration"
-                  label="Enable Registration"
+                  :label="t('setup.enableRegistration')"
                   color="primary"
                   density="compact"
                   class="mt-3"
@@ -214,18 +214,18 @@
                 >
                   <div class="text-caption">
                     <v-icon size="x-small" class="mr-1">{{ formStep1.registration ? 'check' : 'block' }}</v-icon>
-                    {{ formStep1.registration ? 'New accounts can be registered with guest role.' : 'Only admin can create accounts.' }}
+                    {{ formStep1.registration ? t('setup.registrationOn') : t('setup.registrationOff') }}
                   </div>
                 </v-alert>
 
                   <v-divider class="my-6 w-100"/>
 
-                  <h2 class="text-h5 mb-4 text-center">Admin Account</h2>
+                  <h2 class="text-h5 mb-4 text-center">{{ t('setup.adminAccount') }}</h2>
 
                   <v-text-field
                   v-model="formStep2.rootUsername"
-                  :rules="[(v) => !!v || 'Username is required']"
-                  label="Username"
+                  :rules="[(v) => !!v || t('setup.usernameRequired')]"
+                  :label="t('login.username')"
                   variant="outlined"
                   density="compact"
                   class="mb-3"
@@ -239,12 +239,12 @@
                   v-model="formStep2.rootPassword"
                   type="password"
                   :rules="[
-                    (v) => !!v || 'Password is required',
+                    (v) => !!v || t('setup.passwordRequired'),
                     (v) =>
                       (!!v && v?.length >= 8) ||
-                      'Password must be at least 8 characters'
+                      t('setup.passwordMin')
                   ]"
-                  label="Password"
+                  :label="t('login.password')"
                   variant="outlined"
                   density="compact"
                   class="mb-3"
@@ -258,10 +258,10 @@
                   v-model="formStep2.rootPassword2"
                   type="password"
                   :rules="[
-                    (v) => !!v || 'Please repeat password',
-                    (v) => v === formStep2.rootPassword || 'Passwords do not match'
+                    (v) => !!v || t('setup.repeatRequired'),
+                    (v) => v === formStep2.rootPassword || t('setup.passwordsDontMatch')
                   ]"
-                  label="Repeat Password"
+                  :label="t('setup.repeatPassword')"
                   variant="outlined"
                   density="compact"
                   class="mb-4"
@@ -278,7 +278,7 @@
                       @click="stepper = 1"
                     >
                       <v-icon start size="small">arrow_back</v-icon>
-                      Back
+                      {{ t('setup.back') }}
                     </v-btn>
                     <v-spacer/>
                     <v-btn
@@ -288,7 +288,7 @@
                       @click="submitWizard()"
                     >
                       <v-icon class="mr-2" size="small">mdi:mdi-check</v-icon>
-                      Submit
+                      {{ t('setup.submit') }}
                     </v-btn>
                   </v-card-actions>
                 </div>
@@ -310,9 +310,9 @@
                 >
                   check_circle
                 </v-icon>
-                <h2 class="text-h4 mb-2">Setup Completed!</h2>
+                <h2 class="text-h4 mb-2">{{ t('setup.completedTitle') }}</h2>
                 <p class="text-subtitle-1 text-medium-emphasis">
-                  Your FDM Monster server is now configured and ready to use.
+                  {{ t('setup.completedText') }}
                 </p>
               </div>
 
@@ -322,7 +322,7 @@
                   size="large"
                   @click="continueNext()"
                 >
-                  Continue to Login
+                  {{ t('setup.continueToLogin') }}
                   <v-icon end>arrow_forward</v-icon>
                 </v-btn>
               </div>
@@ -330,7 +330,7 @@
 
               <!-- Help Section -->
               <div class="px-6 pb-6">
-                <HelpBanner message="Need help?"/>
+                <HelpBanner :message="t('setup.needHelp')"/>
               </div>
             </v-stepper-window-item>
           </v-stepper-window>
@@ -340,6 +340,7 @@
   </v-container>
 </template>
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { load } from 'js-yaml'
 import { FirstTimeSetupService } from '@/backend/first-time-setup.service'
@@ -350,6 +351,8 @@ import HelpBanner from '@/components/Generic/HelpBanner.vue'
 import YamlImportSummary, {
   type YamlImportSummary as YamlImportSummaryType
 } from '@/components/Generic/YamlImportSummary.vue'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const snackbar = useSnackbar()
@@ -375,7 +378,7 @@ onMounted(async () => {
   await authStore.checkAuthenticationRequirements()
 
   if (authStore.wizardState?.wizardCompleted) {
-    snackbar.info('Setup already completed.')
+    snackbar.info(t('setup.alreadyCompleted'))
     if (authStore.loginRequired) {
       await router.push({ name: 'Login' })
     } else {
@@ -386,7 +389,7 @@ onMounted(async () => {
 
 async function submitWizard() {
   if (!formValid.value) {
-    snackbar.error('Please fill out all required fields.')
+    snackbar.error(t('setup.fillRequired'))
     return
   }
 
@@ -398,7 +401,7 @@ async function submitWizard() {
     rootUsername: form2Value.rootUsername,
     rootPassword: form2Value.rootPassword
   })
-  snackbar.openInfoMessage({ title: 'Setup completed' })
+  snackbar.openInfoMessage({ title: t('setup.completed') })
   stepper.value = 3
 }
 
@@ -414,7 +417,7 @@ async function validateYamlFile() {
   yamlErrorMessage.value = ''
 
   if (!yamlFile.value) {
-    yamlErrorMessage.value = 'No file selected'
+    yamlErrorMessage.value = t('setup.noFile')
     yamlImportSummary.value = null
     return
   }
@@ -426,7 +429,7 @@ async function validateYamlFile() {
     const parsed = load(text) as any
 
     if (!parsed || typeof parsed !== 'object') {
-      yamlErrorMessage.value = 'Invalid YAML file structure'
+      yamlErrorMessage.value = t('setup.invalidYaml')
       yamlImportSummary.value = null
       return
     }
@@ -442,7 +445,7 @@ async function validateYamlFile() {
       usersCount: parsed.users?.length || 0
     }
   } catch (error: any) {
-    yamlErrorMessage.value = 'Failed to validate YAML file: ' + error.message
+    yamlErrorMessage.value = t('setup.yamlValidationFailed', { error: error.message })
     yamlImportSummary.value = null
   } finally {
     validatingYaml.value = false
@@ -451,17 +454,17 @@ async function validateYamlFile() {
 
 async function importYaml() {
   if (!yamlFile.value) {
-    snackbar.error('Please select a YAML file to import.')
+    snackbar.error(t('setup.selectYamlToImport'))
     return
   }
 
   if (!(yamlFile.value instanceof File)) {
-    snackbar.error('Invalid file selected. Please try again.')
+    snackbar.error(t('setup.invalidFile'))
     return
   }
 
   if (yamlFile.value.size === 0) {
-    snackbar.error('The selected file is empty.')
+    snackbar.error(t('setup.emptyFile'))
     return
   }
 
@@ -469,8 +472,8 @@ async function importYaml() {
     await FirstTimeSetupService.postYamlImport(yamlFile.value)
 
     snackbar.openInfoMessage({
-      title: 'Import successful!',
-      subtitle: 'Your configuration has been restored.'
+      title: t('setup.importSuccess'),
+      subtitle: t('setup.importSuccessSubtitle')
     })
 
     // Check auth requirements and redirect appropriately

@@ -5,12 +5,12 @@
     @escape="closeDialog()"
   >
     <v-card>
-      <v-card-title> Printer Controls </v-card-title>
+      <v-card-title> {{ t('printerControl.title') }} </v-card-title>
       <v-card-text>
         <v-container v-if="printer">
           <v-row>
             <v-col :cols="12">
-              Printer: {{ printer?.name }}
+              {{ t('printerControl.printer') }}: {{ printer?.name }}
               <br />
               <v-chip color="primary">
                 {{ printerTemps?.actual }}C / {{ printerTemps?.target }}C
@@ -145,7 +145,7 @@
           variant="text"
           @click="closeDialog()"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -153,12 +153,15 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { computed, ref } from 'vue'
 import { usePrinterStore } from '@/store/printer.store'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { PrintersService } from '@/backend'
+
+const { t } = useI18n()
 
 const dialog = useDialog(DialogName.PrinterControlDialog)
 const printerStore = usePrinterStore()

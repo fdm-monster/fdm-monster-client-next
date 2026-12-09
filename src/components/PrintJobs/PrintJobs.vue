@@ -4,7 +4,7 @@
     <v-card class="mb-4 mt-4" elevation="1">
       <v-card-title class="d-flex align-center py-2">
         <v-icon class="mr-2" color="primary" size="small">search</v-icon>
-        <span class="text-subtitle-1">Search & Filters</span>
+        <span class="text-subtitle-1">{{ t('maintenanceLogs.filters') }}</span>
         <v-spacer/>
 
         <!-- Mode Toggle -->
@@ -18,11 +18,11 @@
         >
           <v-btn value="jobs" size="small">
             <v-icon start size="small">history</v-icon>
-            Jobs
+            {{ t('jobs.tabJobs') }}
           </v-btn>
           <v-btn value="queue" size="small">
             <v-icon start size="small">queue</v-icon>
-            Queue
+            {{ t('jobs.tabQueue') }}
             <v-badge v-if="queueCount > 0" :content="queueCount" color="primary" inline class="ml-1"/>
           </v-btn>
         </v-btn-toggle>
@@ -46,7 +46,7 @@
               :items="allPrinters"
               item-title="name"
               item-value="id"
-              label="Filter by printer"
+              :label="t('cameras.filterByPrinter')"
               prepend-inner-icon="print"
               variant="outlined"
               density="compact"
@@ -67,7 +67,7 @@
           <v-col cols="12" md="6">
             <v-text-field
               v-model="searchParams.searchFile"
-              label="Search by file"
+              :label="t('jobs.searchByFile')"
               prepend-inner-icon="description"
               variant="outlined"
               density="compact"
@@ -82,7 +82,7 @@
           <v-col cols="12" md="3">
             <v-text-field
               v-model="searchParams.startDate"
-              label="Start Date"
+              :label="t('jobs.startDate')"
               type="date"
               variant="outlined"
               density="compact"
@@ -94,7 +94,7 @@
           <v-col cols="12" md="3">
             <v-text-field
               v-model="searchParams.endDate"
-              label="End Date"
+              :label="t('jobs.endDate')"
               type="date"
               variant="outlined"
               density="compact"
@@ -106,14 +106,14 @@
           <v-col cols="12" md="3">
             <PrinterTypeFilter
               v-model="selectedPrinterTypes"
-              label="Filter by Type"
+              :label="t('grid.filterByType')"
             />
           </v-col>
           <v-col v-if="tags.length" cols="12" md="3">
             <PrinterTagFilter
               v-model="selectedTags"
               :tags="tags"
-              label="Filter by Tags"
+              :label="t('grid.filterByTags')"
             />
           </v-col>
         </v-row>
@@ -123,7 +123,8 @@
             <v-select
               v-model="selectedJobStatuses"
               :items="availableJobStatuses"
-              label="Filter by Job Status"
+              :label="t('jobs.filterByStatus')"
+              :item-title="(s: string) => translateJobStatus(s)"
               prepend-inner-icon="info"
               variant="outlined"
               density="compact"
@@ -134,7 +135,7 @@
             >
               <template #chip="{ item, props }">
                 <v-chip v-bind="props" :color="getStatusColor(item.value)" size="small" closable>
-                  {{ item.value }}
+                  {{ translateJobStatus(item.value) }}
                 </v-chip>
               </template>
             </v-select>
@@ -144,7 +145,8 @@
             <v-select
               v-model="selectedPrinterStates"
               :items="['Disabled', 'Maintenance', 'Offline', 'Error', 'Paused', 'Operational', 'Printing']"
-              label="Filter by Printer State"
+              :label="t('jobs.filterByPrinterState')"
+              :item-title="(s: string) => translatePrinterState(s) ?? s"
               prepend-inner-icon="settings"
               variant="outlined"
               density="compact"
@@ -155,7 +157,7 @@
             >
               <template #chip="{ item, props }">
                 <v-chip v-bind="props" size="small" closable>
-                  {{ item.value }}
+                  {{ translatePrinterState(item.value) }}
                 </v-chip>
               </template>
             </v-select>
@@ -165,7 +167,7 @@
             <v-select
               v-model="selectedMaterialTypes"
               :items="availableMaterialTypes"
-              label="Filter by Material Type"
+              :label="t('jobs.filterByMaterial')"
               prepend-inner-icon="fiber_manual_record"
               variant="outlined"
               density="compact"
@@ -186,7 +188,7 @@
             <v-select
               v-model="selectedPrinterModels"
               :items="availablePrinterModels"
-              label="Filter by Printer Model"
+              :label="t('jobs.filterByModel')"
               prepend-inner-icon="print"
               variant="outlined"
               density="compact"
@@ -210,7 +212,7 @@
     <v-card elevation="1">
       <v-card-title class="d-flex align-center py-2">
         <v-icon class="mr-2" color="primary" size="small">{{ activeTab === 'jobs' ? 'list_alt' : 'queue' }}</v-icon>
-        <span class="text-subtitle-1">{{ activeTab === 'jobs' ? 'Results' : 'Queue' }}</span>
+        <span class="text-subtitle-1">{{ activeTab === 'jobs' ? t('jobs.results') : t('jobs.tabQueue') }}</span>
         <v-spacer/>
 
         <div v-if="activeTab === 'jobs' && !loading && totalJobs > 0" class="text-caption text-medium-emphasis">
@@ -234,8 +236,8 @@
           :loading="activeTab === 'jobs' ? loading : loadingQueue"
           :search="activeTab === 'jobs' ? searchText : ''"
           class="print-jobs-table"
-          :loading-text="activeTab === 'jobs' ? 'Loading print jobs...' : 'Loading queue...'"
-          :no-data-text="activeTab === 'jobs' ? 'No print jobs found' : 'No jobs in queue'"
+          :loading-text="activeTab === 'jobs' ? t('jobs.loading') : t('queueMenu.loading')"
+          :no-data-text="activeTab === 'jobs' ? t('jobs.noData') : t('jobs.noQueue')"
           @update:options="handleUpdateOptions"
         >
           <!-- Thumbnail Column (Jobs only) -->
@@ -251,7 +253,7 @@
               variant="tonal"
             >
               <v-icon start size="small">format_list_numbered</v-icon>
-              Position {{ item.queuePosition }}
+              {{ t('jobs.position', { n: item.queuePosition }) }}
             </v-chip>
           </template>
 
@@ -263,7 +265,7 @@
               size="small"
               variant="elevated"
             >
-              {{ item.status || 'Unknown' }}
+              {{ translateJobStatus(item.status) }}
             </v-chip>
           </template>
 
@@ -331,7 +333,7 @@
               </v-avatar>
               <div>
                 <div class="text-body-2 font-weight-medium">
-                  {{ item.printerName || `Printer ${ item.printerId }` }}
+                  {{ item.printerName || t('jobs.printerId', { id: item.printerId }) }}
                 </div>
                 <div class="text-caption text-medium-emphasis" v-if="activeTab === 'jobs'">
                   {{ getFloorName(item.printerId) }}
@@ -351,11 +353,11 @@
                 <div class="text-body-2 font-weight-medium">{{ item.fileName }}</div>
                 <div v-if="activeTab === 'jobs' && item.metadata?.gcodePrintTimeSeconds"
                      class="text-caption text-medium-emphasis">
-                  Est. {{ formatDuration(item.metadata.gcodePrintTimeSeconds) }}
+                  {{ t('jobs.estimated', { time: formatDuration(item.metadata.gcodePrintTimeSeconds) }) }}
                 </div>
                 <div v-if="activeTab === 'queue' && item.estimatedTimeSeconds"
                      class="text-caption text-medium-emphasis">
-                  Est. {{ formatDuration(item.estimatedTimeSeconds) }}
+                  {{ t('jobs.estimated', { time: formatDuration(item.estimatedTimeSeconds) }) }}
                 </div>
               </div>
             </div>
@@ -417,7 +419,7 @@
               >
                 <v-icon>send</v-icon>
                 <v-tooltip activator="parent" location="top">
-                  Submit to printer
+                  {{ t('queueMenu.submitTo') }}
                 </v-tooltip>
               </v-btn>
               <v-btn
@@ -429,7 +431,7 @@
               >
                 <v-icon>delete</v-icon>
                 <v-tooltip activator="parent" location="top">
-                  Remove from queue
+                  {{ t('jobs.removeFromQueue') }}
                 </v-tooltip>
               </v-btn>
             </div>
@@ -450,7 +452,7 @@
                   <template #prepend>
                     <v-icon>info</v-icon>
                   </template>
-                  <v-list-item-title>View Details</v-list-item-title>
+                  <v-list-item-title>{{ t('files.actions.viewDetails') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -460,7 +462,7 @@
                   <template #prepend>
                     <v-icon>playlist_add</v-icon>
                   </template>
-                  <v-list-item-title>Add to Queue</v-list-item-title>
+                  <v-list-item-title>{{ t('files.actions.addToQueue') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -470,7 +472,7 @@
                   <template #prepend>
                     <v-icon>send</v-icon>
                   </template>
-                  <v-list-item-title>Submit to Printer</v-list-item-title>
+                  <v-list-item-title>{{ t('queueMenu.submitTo') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-divider/>
@@ -482,7 +484,7 @@
                   <template #prepend>
                     <v-icon>refresh</v-icon>
                   </template>
-                  <v-list-item-title>Re-Analyze</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.reAnalyze') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -492,7 +494,7 @@
                   <template #prepend>
                     <v-icon>check_circle</v-icon>
                   </template>
-                  <v-list-item-title>Mark as Completed</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.markCompleted') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -502,7 +504,7 @@
                   <template #prepend>
                     <v-icon>error</v-icon>
                   </template>
-                  <v-list-item-title>Mark as Failed</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.markFailed') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -512,7 +514,7 @@
                   <template #prepend>
                     <v-icon>cancel</v-icon>
                   </template>
-                  <v-list-item-title>Mark as Cancelled</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.markCancelled') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -522,7 +524,7 @@
                   <template #prepend>
                     <v-icon>help</v-icon>
                   </template>
-                  <v-list-item-title>Mark as Unknown</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.markUnknown') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-divider/>
@@ -535,7 +537,7 @@
                   <template #prepend>
                     <v-icon color="error">delete</v-icon>
                   </template>
-                  <v-list-item-title>Delete Job</v-list-item-title>
+                  <v-list-item-title>{{ t('jobs.delete') }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -553,13 +555,13 @@
     <v-card v-if="activeTab === 'jobs' && !loading && totalJobs === 0" class="mt-4" elevation="1">
       <v-card-text class="text-center py-8">
         <v-icon size="48" color="grey-lighten-1" class="mb-3">work_off</v-icon>
-        <h3 class="text-subtitle-1 mb-2">No Print Jobs Found</h3>
+        <h3 class="text-subtitle-1 mb-2">{{ t('jobs.noneFound') }}</h3>
         <p class="text-body-2 text-medium-emphasis mb-3">
-          Try adjusting your search criteria or date range
+          {{ t('jobs.noneFoundHint') }}
         </p>
         <v-btn color="primary" size="small" @click="clearFilters">
           <v-icon size="small">clear_all</v-icon>
-          Clear Filters
+          {{ t('jobs.clearFilters') }}
         </v-btn>
       </v-card-text>
     </v-card>
@@ -569,18 +571,18 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-success text-on-success">
           <v-icon class="mr-3">check_circle</v-icon>
-          <span>Mark Job as Completed?</span>
+          <span>{{ t('jobs.confirmCompletedTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to mark this print job as completed?
+            {{ t('jobs.confirmCompleted') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToComplete?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToComplete?.fileName }}
           </v-alert>
           <p class="text-body-2 text-medium-emphasis">
-            This will set the job status to COMPLETED and update the end time to now.
+            {{ t('jobs.confirmCompletedHint') }}
           </p>
         </v-card-text>
 
@@ -593,7 +595,7 @@
             @click="cancelMarkAsCompleted"
             :disabled="completing"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="success"
@@ -601,7 +603,7 @@
             @click="confirmMarkAsCompleted"
             :loading="completing"
           >
-            Mark as Completed
+            {{ t('jobs.markCompleted') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -612,18 +614,18 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-error text-on-error">
           <v-icon class="mr-3">error</v-icon>
-          <span>Mark Job as Failed?</span>
+          <span>{{ t('jobs.confirmFailedTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to mark this print job as failed?
+            {{ t('jobs.confirmFailed') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToFail?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToFail?.fileName }}
           </v-alert>
           <p class="text-body-2 text-medium-emphasis">
-            This will set the job status to FAILED and update the end time to now.
+            {{ t('jobs.confirmFailedHint') }}
           </p>
         </v-card-text>
 
@@ -636,7 +638,7 @@
             @click="cancelMarkAsFailed"
             :disabled="failing"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="error"
@@ -644,7 +646,7 @@
             @click="confirmMarkAsFailed"
             :loading="failing"
           >
-            Mark as Failed
+            {{ t('jobs.markFailed') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -655,18 +657,18 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-warning text-on-warning">
           <v-icon class="mr-3">cancel</v-icon>
-          <span>Mark Job as Cancelled?</span>
+          <span>{{ t('jobs.confirmCancelledTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to mark this print job as cancelled?
+            {{ t('jobs.confirmCancelled') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToCancel?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToCancel?.fileName }}
           </v-alert>
           <p class="text-body-2 text-medium-emphasis">
-            This will set the job status to CANCELLED and update the end time to now.
+            {{ t('jobs.confirmCancelledHint') }}
           </p>
         </v-card-text>
 
@@ -679,7 +681,7 @@
             @click="cancelMarkAsCancelled"
             :disabled="cancelling"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="warning"
@@ -687,7 +689,7 @@
             @click="confirmMarkAsCancelled"
             :loading="cancelling"
           >
-            Mark as Cancelled
+            {{ t('jobs.markCancelled') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -698,18 +700,18 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-grey text-on-grey">
           <v-icon class="mr-3">help</v-icon>
-          <span>Mark Job as Unknown?</span>
+          <span>{{ t('jobs.confirmUnknownTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to mark this print job status as unknown?
+            {{ t('jobs.confirmUnknown') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToSetUnknown?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToSetUnknown?.fileName }}
           </v-alert>
           <p class="text-body-2 text-medium-emphasis">
-            This will set the job status to UNKNOWN.
+            {{ t('jobs.confirmUnknownHint') }}
           </p>
         </v-card-text>
 
@@ -722,7 +724,7 @@
             @click="cancelMarkAsUnknown"
             :disabled="settingUnknown"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="grey"
@@ -730,7 +732,7 @@
             @click="confirmMarkAsUnknown"
             :loading="settingUnknown"
           >
-            Mark as Unknown
+            {{ t('jobs.markUnknown') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -741,15 +743,15 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-primary text-on-primary">
           <v-icon class="mr-3">playlist_add</v-icon>
-          <span>Add Job to Queue</span>
+          <span>{{ t('jobs.addToQueueTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-3">
-            Select which printer(s) should queue this job:
+            {{ t('jobs.addToQueueHint') }}
           </p>
           <v-alert type="info" density="compact" class="mb-3">
-            <strong>Job:</strong> {{ jobToQueue?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToQueue?.fileName }}
           </v-alert>
 
           <!-- Printer Selection -->
@@ -758,13 +760,13 @@
             :items="availablePrinters"
             item-title="name"
             item-value="id"
-            label="Select Printer(s)"
+            :label="t('jobs.selectPrinters')"
             multiple
             chips
             prepend-inner-icon="print"
             variant="outlined"
             density="comfortable"
-            hint="You can select multiple printers"
+            :hint="t('jobs.selectPrintersHint')"
             persistent-hint
           >
             <template #chip="{ item, props }">
@@ -784,7 +786,7 @@
             @click="cancelAddToQueue"
             :disabled="addingToQueue"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="primary"
@@ -793,7 +795,7 @@
             :loading="addingToQueue"
             :disabled="selectedPrintersForQueue.length === 0"
           >
-            Add to Queue ({{ selectedPrintersForQueue.length }})
+            {{ t('jobs.addToQueueButton', { n: selectedPrintersForQueue.length }) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -804,21 +806,21 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-error text-on-error">
           <v-icon class="mr-3">warning</v-icon>
-          <span>Delete Print Job?</span>
+          <span>{{ t('jobs.confirmDeleteTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to delete this print job?
+            {{ t('jobs.confirmDelete') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToDelete?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToDelete?.fileName }}
           </v-alert>
 
           <v-checkbox
             v-if="jobToDelete?.fileStorageId"
             v-model="deleteFileWithJob"
-            label="Also delete the file from storage"
+            :label="t('jobs.alsoDeleteFile')"
             color="error"
             density="compact"
             hide-details
@@ -826,16 +828,16 @@
           >
             <template #label>
               <div class="text-body-2">
-                Also delete the file from storage
+                {{ t('jobs.alsoDeleteFile') }}
                 <div class="text-caption text-medium-emphasis">
-                  (File will only be deleted if not used by other jobs)
+                  {{ t('jobs.alsoDeleteFileHint') }}
                 </div>
               </div>
             </template>
           </v-checkbox>
 
           <p class="text-body-2 text-medium-emphasis">
-            This action cannot be undone. All job data and metadata will be permanently removed.
+            {{ t('jobs.deleteWarning') }}
           </p>
         </v-card-text>
 
@@ -848,7 +850,7 @@
             @click="cancelDelete"
             :disabled="deleting"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="error"
@@ -856,7 +858,7 @@
             @click="confirmDeleteJob"
             :loading="deleting"
           >
-            Delete Job
+            {{ t('jobs.delete') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -867,15 +869,15 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-success text-on-success">
           <v-icon class="mr-3">print</v-icon>
-          <span>Submit Job to Printer</span>
+          <span>{{ t('jobs.submitTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Select the printer you want to submit this job to:
+            {{ t('jobs.submitHint') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ jobToSubmit?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ jobToSubmit?.fileName }}
           </v-alert>
 
           <!-- Printer Selection -->
@@ -884,7 +886,7 @@
             :items="availablePrinters"
             item-title="name"
             item-value="id"
-            label="Select Printer"
+            :label="t('jobs.selectPrinter')"
             prepend-inner-icon="print"
             variant="outlined"
             density="comfortable"
@@ -900,7 +902,7 @@
             @click="cancelSubmitToPrinter"
             :disabled="submitting"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="success"
@@ -909,7 +911,7 @@
             :loading="submitting"
             :disabled="!selectedPrinterForSubmit"
           >
-            Submit to Printer
+            {{ t('queueMenu.submitTo') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -918,6 +920,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { PrintJobService, type PrintJobDto, type PrintJobSearchPagedParams } from '@/backend/print-job.service'
@@ -927,13 +930,16 @@ import { useDebounceFn } from '@vueuse/core'
 import { usePrinterStore } from '@/store/printer.store'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { usePrinterFilters } from '@/shared/printer-filter.composable'
-import { interpretStates } from '@/shared/printer-state.constants'
+import { interpretStates, translatePrinterState } from '@/shared/printer-state.constants'
+import { translateJobStatus } from '@/shared/job-status.i18n'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
+
+const { t } = useI18n()
 
 const route = useRoute()
 
@@ -1138,27 +1144,27 @@ const filteredPrintJobs = computed(() => {
 const computedHeaders = computed(() => {
   if (activeTab.value === 'queue') {
     return [
-      { title: 'Position', key: 'queuePosition', sortable: false },
-      { title: 'Printer', key: 'printerName', sortable: false },
-      { title: 'File Name', key: 'fileName', sortable: false },
-      { title: 'Status', key: 'status', sortable: false },
-      { title: 'Queued At', key: 'createdAt', sortable: false },
-      { title: 'Filament', key: 'filament', sortable: false },
-      { title: 'Actions', key: 'actions', sortable: false, align: 'center' as const }
+      { title: t('jobs.headers.position'), key: 'queuePosition', sortable: false },
+      { title: t('printerControl.printer'), key: 'printerName', sortable: false },
+      { title: t('files.headers.fileName'), key: 'fileName', sortable: false },
+      { title: t('maintenanceLogs.status'), key: 'status', sortable: false },
+      { title: t('jobs.headers.queuedAt'), key: 'createdAt', sortable: false },
+      { title: t('files.headers.filament'), key: 'filament', sortable: false },
+      { title: t('printers.headers.actions'), key: 'actions', sortable: false, align: 'center' as const }
     ]
   } else {
     return [
       { title: '', key: 'thumbnail', sortable: false, width: '80px' },
-      { title: 'Printer', key: 'printerName', sortable: false },
-      { title: 'File Name', key: 'fileName', sortable: false },
-      { title: 'Status', key: 'status', sortable: false },
-      { title: 'Progress', key: 'progress', sortable: false },
-      { title: 'Started', key: 'createdAt', sortable: false },
-      { title: 'Ended', key: 'endedAt', sortable: false },
-      { title: 'Duration', key: 'duration', sortable: false },
-      { title: 'Filament', key: 'filament', sortable: false },
-      { title: 'Reason', key: 'reason', sortable: false },
-      { title: 'Actions', key: 'actions', sortable: false, align: 'center' as const }
+      { title: t('printerControl.printer'), key: 'printerName', sortable: false },
+      { title: t('files.headers.fileName'), key: 'fileName', sortable: false },
+      { title: t('maintenanceLogs.status'), key: 'status', sortable: false },
+      { title: t('jobs.headers.progress'), key: 'progress', sortable: false },
+      { title: t('jobs.headers.started'), key: 'createdAt', sortable: false },
+      { title: t('jobs.headers.ended'), key: 'endedAt', sortable: false },
+      { title: t('maintenanceLogs.duration'), key: 'duration', sortable: false },
+      { title: t('files.headers.filament'), key: 'filament', sortable: false },
+      { title: t('jobs.headers.reason'), key: 'reason', sortable: false },
+      { title: t('printers.headers.actions'), key: 'actions', sortable: false, align: 'center' as const }
     ]
   }
 })
@@ -1271,11 +1277,11 @@ const loadQueue = async () => {
 const removeFromQueue = async (printerId: number, jobId: number) => {
   try {
     await PrintQueueService.removeFromQueue(printerId, jobId)
-    info('Removed from Queue', 'Job removed from queue successfully')
+    info(t('jobs.msg.removedTitle'), t('jobs.msg.removed'))
     await loadQueue()
   } catch (err: any) {
     console.error('Failed to remove from queue:', err)
-    error('Remove Failed', err?.response?.data?.message || 'Failed to remove job from queue')
+    error(t('jobs.msg.removeFailedTitle'), err?.response?.data?.message || t('jobs.msg.removeFailed'))
   }
 }
 
@@ -1360,7 +1366,7 @@ const getDurationColor = (seconds: number): string => {
 const getFloorName = (printerId: number | null): string => {
   if (!printerId) return 'Unknown'
   const floor = floorStore.floorOfPrinter(printerId)
-  return floor?.name || 'No floor assigned'
+  return floor?.name || t('printers.noFloor')
 }
 
 const clearFilters = () => {
@@ -1468,15 +1474,15 @@ const handleReAnalyzeJob = async (job: PrintJobDto) => {
     }
 
     info(
-      'Job Re-Analysis Started',
-      `Re-analysis triggered for "${ job.fileName }". The job will be analyzed in the background.`,
+      t('jobs.msg.reAnalyzeTitle'),
+      t('jobs.msg.reAnalyze', { name: job.fileName }),
       5000
     )
   } catch (err: any) {
     console.error('Failed to re-analyze job:', err)
     error(
-      'Re-Analysis Failed',
-      err?.response?.data?.message || err?.message || 'Failed to trigger job re-analysis. Please try again.'
+      t('jobs.msg.reAnalyzeFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.reAnalyzeFailed')
     )
   }
 }
@@ -1500,8 +1506,8 @@ const confirmMarkAsCompleted = async () => {
     }
 
     info(
-      'Job Marked as Completed',
-      `Successfully marked "${ jobToComplete.value.fileName }" as completed.`,
+      t('jobs.msg.markedCompletedTitle'),
+      t('jobs.msg.markedCompleted', { name: jobToComplete.value.fileName }),
       3000
     )
 
@@ -1510,8 +1516,8 @@ const confirmMarkAsCompleted = async () => {
   } catch (err: any) {
     console.error('Failed to mark job as completed:', err)
     error(
-      'Mark as Completed Failed',
-      err?.response?.data?.message || err?.message || 'Failed to mark job as completed. Please try again.'
+      t('jobs.msg.markCompletedFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.markCompletedFailed')
     )
   } finally {
     completing.value = false
@@ -1542,8 +1548,8 @@ const confirmMarkAsFailed = async () => {
     }
 
     info(
-      'Job Marked as Failed',
-      `Successfully marked "${ jobToFail.value.fileName }" as failed.`,
+      t('jobs.msg.markedFailedTitle'),
+      t('jobs.msg.markedFailed', { name: jobToFail.value.fileName }),
       3000
     )
 
@@ -1552,8 +1558,8 @@ const confirmMarkAsFailed = async () => {
   } catch (err: any) {
     console.error('Failed to mark job as failed:', err)
     error(
-      'Mark as Failed Failed',
-      err?.response?.data?.message || err?.message || 'Failed to mark job as failed. Please try again.'
+      t('jobs.msg.markFailedFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.markFailedFailed')
     )
   } finally {
     failing.value = false
@@ -1584,8 +1590,8 @@ const confirmMarkAsCancelled = async () => {
     }
 
     info(
-      'Job Marked as Cancelled',
-      `Successfully marked "${ jobToCancel.value.fileName }" as cancelled.`,
+      t('jobs.msg.markedCancelledTitle'),
+      t('jobs.msg.markedCancelled', { name: jobToCancel.value.fileName }),
       3000
     )
 
@@ -1594,8 +1600,8 @@ const confirmMarkAsCancelled = async () => {
   } catch (err: any) {
     console.error('Failed to mark job as cancelled:', err)
     error(
-      'Mark as Cancelled Failed',
-      err?.response?.data?.message || err?.message || 'Failed to mark job as cancelled. Please try again.'
+      t('jobs.msg.markCancelledFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.markCancelledFailed')
     )
   } finally {
     cancelling.value = false
@@ -1626,8 +1632,8 @@ const confirmMarkAsUnknown = async () => {
     }
 
     info(
-      'Job Marked as Unknown',
-      `Successfully marked "${ jobToSetUnknown.value.fileName }" as unknown.`,
+      t('jobs.msg.markedUnknownTitle'),
+      t('jobs.msg.markedUnknown', { name: jobToSetUnknown.value.fileName }),
       3000
     )
 
@@ -1636,8 +1642,8 @@ const confirmMarkAsUnknown = async () => {
   } catch (err: any) {
     console.error('Failed to mark job as unknown:', err)
     error(
-      'Mark as Unknown Failed',
-      err?.response?.data?.message || err?.message || 'Failed to mark job as unknown. Please try again.'
+      t('jobs.msg.markUnknownFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.markUnknownFailed')
     )
   } finally {
     settingUnknown.value = false
@@ -1670,17 +1676,17 @@ const confirmDeleteJob = async () => {
     }
 
     // Show appropriate message based on response
-    let message = `Successfully deleted job "${ jobToDelete.value.fileName }".`
+    let message = t('jobs.msg.deleted', { name: jobToDelete.value.fileName })
     if (response?.fileDeleted) {
-      message += ' File was also deleted from storage.'
+      message += ' ' + t('jobs.msg.fileDeleted')
     } else if (response?.remainingReferences) {
-      message += ` File kept (used by ${ response.remainingReferences } other job${ response.remainingReferences > 1 ? 's' : '' }).`
+      message += ' ' + t('jobs.msg.fileKeptUsed', { n: response.remainingReferences }, response.remainingReferences)
     } else if (deleteFileWithJob.value && !response?.fileDeleted) {
-      message += ' File was kept (no other jobs reference it).'
+      message += ' ' + t('jobs.msg.fileKept')
     }
 
     info(
-      'Job Deleted',
+      t('jobs.msg.deletedTitle'),
       message,
       4000
     )
@@ -1691,8 +1697,8 @@ const confirmDeleteJob = async () => {
   } catch (err: any) {
     console.error('Failed to delete job:', err)
     error(
-      'Delete Failed',
-      err?.response?.data?.message || err?.message || 'Failed to delete job. Please try again.'
+      t('jobs.msg.deleteFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.deleteFailed')
     )
   } finally {
     deleting.value = false
@@ -1722,8 +1728,8 @@ const confirmAddToQueue = async () => {
     }
 
     info(
-      'Job Added to Queue',
-      `Successfully added "${ jobToQueue.value.fileName }" to ${ selectedPrintersForQueue.value.length } printer queue(s).`,
+      t('jobs.msg.queuedTitle'),
+      t('jobs.msg.queued', { name: jobToQueue.value.fileName, n: selectedPrintersForQueue.value.length }),
       3000
     )
 
@@ -1733,8 +1739,8 @@ const confirmAddToQueue = async () => {
   } catch (err: any) {
     console.error('Failed to add job to queue:', err)
     error(
-      'Add to Queue Failed',
-      err?.response?.data?.message || err?.message || 'Failed to add job to queue. Please try again.'
+      t('jobs.msg.queueFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.queueFailed')
     )
   } finally {
     addingToQueue.value = false
@@ -1761,8 +1767,8 @@ const confirmSubmitToPrinter = async () => {
     await PrintQueueService.submitToPrinter(jobToSubmit.value.jobId, selectedPrinterForSubmit.value)
 
     info(
-      'Job Submitted to Printer',
-      `Successfully submitted "${ jobToSubmit.value.fileName }" to the printer.`,
+      t('jobs.msg.submittedTitle'),
+      t('jobs.msg.submitted', { name: jobToSubmit.value.fileName }),
       3000
     )
 
@@ -1772,8 +1778,8 @@ const confirmSubmitToPrinter = async () => {
   } catch (err: any) {
     console.error('Failed to submit job to printer:', err)
     error(
-      'Submit to Printer Failed',
-      err?.response?.data?.message || err?.message || 'Failed to submit job to printer. Please try again.'
+      t('jobs.msg.submitFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.submitFailed')
     )
   } finally {
     submitting.value = false

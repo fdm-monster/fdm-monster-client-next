@@ -8,7 +8,7 @@
   >
     <v-card class="pa-4">
       <v-card-title>
-        <span class="text-h5"> Batch - Submit Reprint Jobs </span>
+        <span class="text-h5"> {{ t('batchReprint.title') }} </span>
       </v-card-title>
       <v-card-text>
         <v-alert
@@ -17,11 +17,11 @@
         >
           {{ errorLoading }}
         </v-alert>
-        <span v-if="loading"> Loading... </span>
+        <span v-if="loading"> {{ t('common.loading') }} </span>
         <div v-else>
           <v-list density="compact">
             <v-list-subheader>
-              Reprinted Files - Select from list
+              {{ t('batchReprint.selectFiles') }}
             </v-list-subheader>
             <v-list-group
               v-model="selectedItems"
@@ -54,22 +54,19 @@
                 <v-list-item-title v-if="item.file?.path?.length">
                   {{ item.file?.path }}
                   <v-chip v-if="item.connectionState !== 'Operational'">
-                    Printer busy
+                    {{ t('batchReprint.printerBusy') }}
                   </v-chip>
                 </v-list-item-title>
                 <v-list-item-title
                   v-else-if="item.reprintState == ReprintState.NoLastPrint"
                 >
-                  No file is present to print again
+                  {{ t('batchReprint.noFile') }}
                 </v-list-item-title>
                 <v-list-item-title v-else>
-                  OctoPrint cant be reached
+                  {{ t('batchReprint.unreachable') }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  Printer '{{
-                    printerStore.printer(item.printerId)?.name ??
-                    'Unknown printer'
-                  }}'
+                  {{ t('batchReprint.printerName', { name: printerStore.printer(item.printerId)?.name ?? t('batchReprint.unknownPrinter') }) }}
                 </v-list-item-subtitle>
               </v-list-item>
             </v-list-group>
@@ -83,12 +80,12 @@
               indeterminate
               color="blue"
             />
-            Submitting
+            {{ t('batchReprint.submitting') }}
           </div>
           <div v-else-if="selectedItems.length > 0">
-            {{ selectedItems.length }} reprint selected
+            {{ t('batchReprint.selected', { n: selectedItems.length }) }}
           </div>
-          <div v-else>Must select at least one file</div>
+          <div v-else>{{ t('batchReprint.selectOne') }}</div>
         </div>
         <br />
 
@@ -96,7 +93,7 @@
           :disabled="submitting || selectedItems.length === 0"
           @click="submitBatchReprints()"
         >
-          Submit Batch Reprint
+          {{ t('batchReprint.submit') }}
         </VBtn>
       </v-card-text>
       <v-card-actions>
@@ -105,13 +102,14 @@
           variant="text"
           @click="dialog.closeDialog()"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
   </BaseDialog>
 </template>
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import { ref } from 'vue'
@@ -120,6 +118,8 @@ import { ReprintFileDto, ReprintState } from '@/models/batch/reprint.dto'
 import { usePrinterStore } from '@/store/printer.store'
 import { errorSummary } from '@/utils/error.utils'
 import { useSnackbar } from '@/shared/snackbar.composable'
+
+const { t } = useI18n()
 
 const printerStore = usePrinterStore()
 const inputPrinterIds = ref()
@@ -166,7 +166,7 @@ async function submitBatchReprints() {
         }))
     )
     printerStore.clearSelectedPrinters()
-    snackbar.info('Action completed', 'Your reprinted jobs are starting', 5000)
+    snackbar.info(t('batchReprint.done'), t('batchReprint.doneSubtitle'), 5000)
     closeDialog()
   } catch (e: any) {
     errorLoading.value = errorSummary(e)

@@ -1,3 +1,11 @@
+import { i18n } from '@/plugins/i18n'
+
+// English keeps its US format; other languages use their own conventions (es: DD/MM/YYYY, 24h)
+function dateLocale(): string {
+  const language = i18n.global.locale.value
+  return language === 'en' ? 'en-US' : language
+}
+
 export function formatIntlDate(dateString: string | Date) {
   const date = new Date(dateString)
   // Then specify how you want your dates to be formatted
@@ -10,8 +18,8 @@ export function formatIntlDate(dateString: string | Date) {
  * @returns Formatted date string (MM/DD/YYYY, HH:MM)
  */
 export function formatDate(dateString: Date | string | null | undefined): string {
-  if (!dateString) return 'N/A'
-  return new Date(dateString).toLocaleString('en-US', {
+  if (!dateString) return i18n.global.t('time.notAvailable')
+  return new Date(dateString).toLocaleString(dateLocale(), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -30,17 +38,18 @@ export function formatRelativeTime(dateString: Date | string): string {
   const date = new Date(dateString)
   const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
 
-  if (diffInMinutes < 1) return 'Just now'
-  if (diffInMinutes < 60) return `${ diffInMinutes }m ago`
+  const { t } = i18n.global
+  if (diffInMinutes < 1) return t('time.justNow')
+  if (diffInMinutes < 60) return t('time.minutesAgo', { n: diffInMinutes })
 
   const diffInHours = Math.floor(diffInMinutes / 60)
-  if (diffInHours < 24) return `${ diffInHours }h ago`
+  if (diffInHours < 24) return t('time.hoursAgo', { n: diffInHours })
 
   const diffInDays = Math.floor(diffInHours / 24)
-  if (diffInDays < 7) return `${ diffInDays }d ago`
+  if (diffInDays < 7) return t('time.daysAgo', { n: diffInDays })
 
   const diffInWeeks = Math.floor(diffInDays / 7)
-  return `${ diffInWeeks }w ago`
+  return t('time.weeksAgo', { n: diffInWeeks })
 }
 
 /**

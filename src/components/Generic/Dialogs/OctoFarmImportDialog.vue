@@ -8,7 +8,7 @@
   >
     <v-card class="pa-4">
       <v-card-title>
-        <span class="text-h5"> Import OctoFarm Printers </span>
+        <span class="text-h5"> {{ t('octofarm.title') }} </span>
       </v-card-title>
       <v-card-text>
         <v-row>
@@ -20,7 +20,7 @@
             >
               <template v-slot:default="{ step }">
                 <v-stepper-vertical-item
-                  title="Export PrintersDB from OctoFarm"
+                  :title="t('octofarm.step1')"
                   elevation="0"
                   :value="1"
                   :complete="step > 1"
@@ -29,27 +29,25 @@
                   <ol>
                     <li class="d-flex align-center mb-2">
                       <v-icon class="mr-2">mdi:mdi-navigation</v-icon>
-                      <span>1. Go to your OctoFarm System page</span>
+                      <span>1. {{ t('octofarm.go') }}</span>
                     </li>
                     <li class="d-flex align-center mb-2">
                       <v-icon class="mr-2">mdi:mdi-mouse</v-icon>
-                      <span>2. Click 'Database'</span>
+                      <span>2. {{ t('octofarm.clickDatabase') }}</span>
                     </li>
                     <li class="d-flex align-center mb-2">
                       <v-icon class="mr-2">mdi:mdi-mouse</v-icon>
-                      <span>3. Click the button 'Export Printers'</span>
+                      <span>3. {{ t('octofarm.clickExport') }}</span>
                     </li>
                     <li class="d-flex align-center mb-2">
                       <v-icon class="mr-2">mdi:mdi-upload</v-icon>
-                      <span>4. Upload 'PrintersDB.json' above</span>
+                      <span>4. {{ t('octofarm.upload') }}</span>
                     </li>
                   </ol>
 
                   <div class="my-3">
                     <v-icon class="pr-2">mdi:mdi-information</v-icon>
-                    OctoFarm printers should be exported as a JSON file. Please
-                    upload the correct "PrintersDB.json" database file using the
-                    steps provided.
+                    {{ t('octofarm.explain') }}
                     <v-btn
                       size="small"
                       class="ml-2"
@@ -57,8 +55,8 @@
                       @click="showGif = !showGif"
                     >
                       <v-icon class="pr-2">mdi:mdi-file-gif-box</v-icon>
-                      <span v-if="!showGif">Show GIF</span>
-                      <span v-else>Hide GIF</span>
+                      <span v-if="!showGif">{{ t('octofarm.showGif') }}</span>
+                      <span v-else>{{ t('octofarm.hideGif') }}</span>
                     </v-btn>
                   </div>
 
@@ -79,7 +77,7 @@
                     variant="filled"
                     accept=".json"
                     clearable
-                    label="Upload PrintersDB.json file"
+                    :label="t('octofarm.uploadLabel')"
                     @update:model-value="clickValidateAndNext()"
                   />
 
@@ -91,8 +89,8 @@
                   >
                     <div class="d-flex align-center">
                       <div>
-                        <div class="font-weight-bold">Validation successful</div>
-                        <div>{{ numPrinters }} valid printer(s) found</div>
+                        <div class="font-weight-bold">{{ t('octofarm.validationOk') }}</div>
+                        <div>{{ t('octofarm.found', { n: numPrinters }) }}</div>
                       </div>
                     </div>
                   </v-alert>
@@ -117,7 +115,7 @@
                               class="ml-1"
                               @click="showFullErrorDetails = true"
                             >
-                              Show Details
+                              {{ t('octofarm.showDetails') }}
                             </v-btn>
                           </div>
                           <div v-else>
@@ -130,7 +128,7 @@
                               class="ml-1"
                               @click="showFullErrorDetails = false"
                             >
-                              Hide Details
+                              {{ t('octofarm.hideDetails') }}
                             </v-btn>
                           </div>
                         </div>
@@ -145,13 +143,13 @@
                       @click="stepProgress = 2"
                     >
                       <v-icon class="mr-1">mdi:mdi-alert</v-icon>
-                      Continue with {{ committedPrinters.length }} valid printer(s)
+                      {{ t('octofarm.continue', { n: committedPrinters.length }) }}
                     </v-btn>
                   </v-alert>
                 </v-stepper-vertical-item>
 
                 <v-stepper-vertical-item
-                  title="Show printers & verify"
+                  :title="t('octofarm.step2')"
                   elevation="0"
                   :value="2"
                   :complete="step > 2"
@@ -165,7 +163,7 @@
                   >
                     <div class="d-flex align-center">
                       <div>
-                        <strong>Import state: </strong>
+                        <strong>{{ t('octofarm.importState') }}: </strong>
                         <span>
                           {{ validationStatus ? 'success' : 'failed' }}, {{ numPrinters }} printer(s) found
                         </span>
@@ -194,7 +192,7 @@
                               data-testid="show-details-btn"
                               @click="showFullErrorDetails = true"
                             >
-                              Show Details
+                              {{ t('octofarm.showDetails') }}
                             </v-btn>
                           </div>
                           <div v-else>
@@ -208,7 +206,7 @@
                               data-testid="hide-details-btn"
                               @click="showFullErrorDetails = false"
                             >
-                              Hide Details
+                              {{ t('octofarm.hideDetails') }}
                             </v-btn>
                           </div>
                         </div>
@@ -224,19 +222,19 @@
                       @click="stepProgress = 2"
                     >
                       <v-icon class="mr-1">mdi:mdi-alert</v-icon>
-                      Continue with {{ committedPrinters.length }} valid printer(s)
+                      {{ t('octofarm.continue', { n: committedPrinters.length }) }}
                     </v-btn>
                   </v-alert>
 
                   <div class="d-flex justify-space-between align-center mb-3">
-                    <h4 class="text-subtitle-1 font-weight-medium">Found printers</h4>
+                    <h4 class="text-subtitle-1 font-weight-medium">{{ t('octofarm.foundPrinters') }}</h4>
                     <v-btn
                       @click="toggleSelected"
                       size="small"
                       variant="outlined"
                     >
                       <v-icon class="mr-2">mdi:mdi-check-all</v-icon>
-                      Toggle selection
+                      {{ t('octofarm.toggle') }}
                     </v-btn>
                   </div>
 
@@ -268,7 +266,7 @@
                               <strong>URL:</strong> {{ committedPrinter.printerURL }}
                             </span>
                             <span class="text-caption">
-                              <strong>Enabled:</strong> {{ committedPrinter.enabled }}
+                              <strong>{{ t('printerDialog.enabled') }}:</strong> {{ committedPrinter.enabled }}
                               <span class="ml-4"><strong>API Key:</strong> {{ committedPrinter.apiKey.slice(0, 20) }}...</span>
                             </span>
                           </div>
@@ -284,7 +282,7 @@
                     class="mb-4"
                   >
                     <div class="text-caption">
-                      <strong>Properties to import:</strong> enabled, name, printerURL, apiKey
+                      <strong>{{ t('octofarm.properties') }}:</strong> enabled, name, printerURL, apiKey
                     </div>
                   </v-alert>
 
@@ -295,7 +293,7 @@
                       :disabled="!selectedPrinters?.length"
                     >
                       <v-icon class="mr-2">mdi:mdi-upload</v-icon>
-                      Submit {{ selectedPrinters?.length }} printer{{ selectedPrinters?.length !== 1 ? 's' : '' }}
+                      {{ t('octofarm.submit', selectedPrinters?.length ?? 0) }}
                     </v-btn>
                   </template>
                 </v-stepper-vertical-item>
@@ -308,7 +306,7 @@
         <v-spacer></v-spacer>
         <v-btn @click="closeDialog()">
           <v-icon class="mr-2">mdi:mdi-close</v-icon>
-          Close
+          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -316,12 +314,15 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { PrintersService } from '@/backend'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import octofarmImportGif from '@/assets/octofarm-printer-export.gif'
 import { CreatePrinter } from '@/models/printers/create-printer.model'
+
+const { t } = useI18n()
 
 const stepProgress = ref(1)
 const validationStatus = ref(false)
@@ -359,8 +360,8 @@ const parsedPrinters = async () => {
   errorDetailedMessage.value = ''
 
   if (!importFile.value) {
-    errorMessage.value = 'No file selected'
-    errorDetailedMessage.value = 'Please select a PrintersDB.json file to import'
+    errorMessage.value = t('setup.noFile')
+    errorDetailedMessage.value = t('octofarm.selectFile')
     return []
   }
 
@@ -518,7 +519,7 @@ const clickValidateAndNext = async () => {
     if (!printers?.length) {
       // If no printers at all, don't proceed to next step
       if (!errorMessage.value) {
-        errorMessage.value = 'No valid printers found'
+        errorMessage.value = t('octofarm.noValid')
         errorDetailedMessage.value = 'The import file contains no valid printer data'
       }
       return
@@ -579,7 +580,7 @@ const submit = async () => {
   } catch (e) {
     importCompletedSuccessfully.value = false
     importFile.value = null
-    errorMessage.value = 'An error occurred'
+    errorMessage.value = t('errors.generic')
     errorDetailedMessage.value = (e as Error).message.toString()
   }
 }

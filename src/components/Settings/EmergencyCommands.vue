@@ -2,15 +2,15 @@
   <v-card>
     <v-card-text>
       <SettingSection
-        title="Batch disabling"
-        tooltip="Disable all printers in batch (will not affect print)"
+        :title="t('emergency.disableTitle')"
+        :tooltip="t('emergency.disableTooltip')"
       >
         <v-btn
           :disabled="isLoading || noPrintersOrAllDisabled"
           color="primary"
           @click="batchToggleEnabled(false)"
         >
-          Batch disable
+          {{ t('emergency.disable') }}
         </v-btn>
         <v-progress-circular
           v-if="isLoading"
@@ -31,15 +31,15 @@
       <v-divider />
 
       <SettingSection
-        title="Batch enabling"
-        tooltip="Enabling all printers in batch (will not affect print and it will skip printers in maintenance mode)"
+        :title="t('emergency.enableTitle')"
+        :tooltip="t('emergency.enableTooltip')"
       >
         <v-btn
           :disabled="isLoading || noPrintersOrAllEnabled"
           color="primary"
           @click="batchToggleEnabled(true)"
         >
-          Batch enable
+          {{ t('emergency.enable') }}
         </v-btn>
         <v-progress-circular
           v-if="isLoading"
@@ -61,8 +61,8 @@
 
       <SettingSection
         v-if="hasUsbPrinters"
-        title="Batch USB connect"
-        tooltip="Connect all USB devices (OctoPrint only)"
+        :title="t('emergency.usbTitle')"
+        :tooltip="t('emergency.usbTooltip')"
       >
         <v-btn
           :disabled="isLoading || noPrintersOrAllDisabled"
@@ -70,7 +70,7 @@
           @click="connectUSBs"
         >
           <v-icon class="mr-2">usb</v-icon>
-          Connect USBs
+          {{ t('emergency.usb') }}
         </v-btn>
         <v-progress-circular
           v-if="isLoading"
@@ -82,8 +82,8 @@
       </SettingSection>
 
       <SettingSection
-        title="Batch Socket connect"
-        tooltip="Connect all Network Connections"
+        :title="t('emergency.socketTitle')"
+        :tooltip="t('emergency.socketTooltip')"
       >
         <v-btn
           :disabled="isLoading || noPrintersOrAllDisabled"
@@ -91,7 +91,7 @@
           @click="connectSockets"
         >
           <v-icon class="mr-2">hub</v-icon>
-          Refresh Network Connections
+          {{ t('emergency.socket') }}
         </v-btn>
         <v-progress-circular
           v-if="isLoading"
@@ -106,11 +106,14 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { BatchService } from '@/backend/batch.service'
 import { usePrinterStore } from '@/store/printer.store'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
 import { hasSerialConnection } from '@/shared/printer-capabilities.constants'
+
+const { t } = useI18n()
 
 const printerStore = usePrinterStore()
 
@@ -133,7 +136,7 @@ const noPrintersOrAllEnabled = computed(() => {
 })
 
 async function batchToggleEnabled(enabled: boolean) {
-  if (!confirm('Are you sure you want to toggle all printers?')) {
+  if (!confirm(t('emergency.confirmToggle'))) {
     return
   }
 
@@ -149,7 +152,7 @@ async function batchToggleEnabled(enabled: boolean) {
 }
 
 async function connectUSBs() {
-  if (!confirm('Are you sure you want to connect all USBs?')) {
+  if (!confirm(t('emergency.confirmUsb'))) {
     return
   }
   try {
@@ -160,7 +163,7 @@ async function connectUSBs() {
 }
 
 async function connectSockets() {
-  if (!confirm('Are you sure you want to connect all sockets?')) {
+  if (!confirm(t('emergency.confirmSocket'))) {
     return
   }
   isLoading.value = true

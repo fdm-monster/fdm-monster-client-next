@@ -10,23 +10,23 @@
         <v-text-field
           v-model="username"
           :rules="[
-            (v) => !!v || 'Username is required',
+            (v) => !!v || t('setup.usernameRequired'),
             (v) =>
               (v?.length ?? 0) >= 3 ||
-              'Username must be of length 3 or greater',
+              t('register.usernameMin'),
             (v) =>
               !v.toLowerCase().includes('admin') ||
-              'Username may not contain the word admin',
+              t('register.noWord', { word: 'admin' }),
             (v) =>
               !v.toLowerCase().includes('root') ||
-              'Username may not contain the word root',
+              t('register.noWord', { word: 'root' }),
             (v) =>
               !(v.toLowerCase() === 'demo') ||
-              'Username may not equal the word demo'
+              t('register.notDemo')
           ]"
           prepend-icon="person"
           autofocus
-          label="Username"
+          :label="t('login.username')"
           name="login"
           type="text"
           variant="underlined"
@@ -37,12 +37,12 @@
           @click:append-inner="showPassword = !showPassword"
           :type="showPassword ? 'text' : 'password'"
           :rules="[
-            (v) => !!v || 'Password is required',
+            (v) => !!v || t('setup.passwordRequired'),
             (v) =>
               (!!v && v?.length >= 8) ||
-              'Password must be of length 8 or greater'
+              t('setup.passwordMin')
           ]"
-          label="Password"
+          :label="t('login.password')"
           name="password"
           password
           prepend-icon="lock"
@@ -54,10 +54,10 @@
           @click:append-inner="showPassword2 = !showPassword2"
           :type="showPassword2 ? 'text' : 'password'"
           :rules="[
-            (v) => !!v || 'Repeated password is required',
-            (v) => v === password || 'Passwords are not equal'
+            (v) => !!v || t('setup.repeatRequired'),
+            (v) => v === password || t('setup.passwordsDontMatch')
           ]"
-          label="Confirm Password"
+          :label="t('users.confirmPassword')"
           name="password2"
           password
           prepend-icon="lock"
@@ -85,7 +85,7 @@
         style="width: 100%"
         @click="registerAccount()"
       >
-        Register account
+        {{ t('register.submit') }}
       </v-btn>
     </v-card-actions>
     <v-card-actions>
@@ -97,13 +97,14 @@
         @click="gotoLogin()"
       >
         <v-icon class="mr-2">arrow_back</v-icon>
-        Back to Login
+        {{ t('register.back') }}
       </v-btn>
     </v-card-actions>
   </v-card>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { AxiosError } from 'axios'
 import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/store/auth.store'
@@ -111,6 +112,8 @@ import { useRouter } from 'vue-router'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { AuthService } from '@/backend/auth.service'
 import { RouteNames } from '@/router/route-names'
+
+const { t } = useI18n()
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -135,7 +138,7 @@ onMounted(async () => {
   await authStore.logout()
   await authStore.checkAuthenticationRequirements()
   if (!authStore.registration) {
-    snackbar.info('Registration is disabled, please contact your administrator')
+    snackbar.info(t('register.disabled'))
     await router.push({
       name: RouteNames.Login
     })
@@ -154,20 +157,20 @@ async function registerAccount() {
   } catch (e) {
     loading.value = false
     if ((e as AxiosError)?.response?.status === 401) {
-      errorMessage.value = 'Invalid credentials'
+      errorMessage.value = t('auth.reason.incorrectCredentials')
       return
     }
 
     snackbar.openErrorMessage({
-      title: 'Error registering account',
-      subtitle: 'Please test your connection and try again.'
+      title: t('register.error'),
+      subtitle: t('login.errorSubtitle')
     })
 
     return
   }
   errorMessage.value = ''
 
-  snackbar.info('Account created, please login')
+  snackbar.info(t('register.created'))
   await gotoLogin()
 }
 </script>

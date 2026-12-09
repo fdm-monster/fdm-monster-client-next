@@ -1,3 +1,5 @@
+import { i18n } from '@/plugins/i18n'
+
 export interface PermissionDeniedEvent {
   roles?: string[]
   permissions?: string[]
@@ -15,20 +17,21 @@ export const AUTH_ERROR_REASON = {
 }
 
 export function convertAuthErrorReason(error: string) {
+  const { t } = i18n.global
   switch (error) {
     case AUTH_ERROR_REASON.IncorrectCredentials:
-      return 'Incorrect credentials'
+      return t('auth.reason.incorrectCredentials')
     case AUTH_ERROR_REASON.InvalidOrExpiredRefreshToken:
-      return 'Invalid or expired refresh token'
+      return t('auth.reason.invalidOrExpiredRefreshToken')
     case AUTH_ERROR_REASON.InvalidOrExpiredAuthToken:
-      return 'Invalid or expired auth token'
+      return t('auth.reason.invalidOrExpiredAuthToken')
     case AUTH_ERROR_REASON.PasswordChangeRequired:
-      return 'Password change required'
+      return t('auth.reason.passwordChangeRequired')
     case AUTH_ERROR_REASON.LoginRequired:
-      return 'Login required'
+      return t('auth.reason.loginRequired')
     case AUTH_ERROR_REASON.AccountNotVerified:
-      return 'Account not verified'
+      return t('auth.reason.accountNotVerified')
     default:
-      return 'Authentication error'
+      return t('auth.reason.unknown')
   }
 }

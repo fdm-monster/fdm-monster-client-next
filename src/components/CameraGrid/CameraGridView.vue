@@ -14,7 +14,7 @@
               @click="addCamera()"
             >
               <v-icon start>add</v-icon>
-              Add Camera
+              {{ t('cameras.addCamera') }}
             </v-btn>
 
             <!-- Filter Menu -->
@@ -26,7 +26,7 @@
                   :color="hasActiveFilters ? 'primary' : undefined"
                 >
                   <v-icon start>filter_list</v-icon>
-                  Filter
+                  {{ t('cameras.filter') }}
                   <v-badge
                     v-if="hasActiveFilters"
                     color="primary"
@@ -41,7 +41,7 @@
                   <v-select
                     v-model="filterPrinter"
                     :items="printerFilterOptions"
-                    label="Filter by Printer"
+                    :label="t('cameras.filterByPrinter')"
                     prepend-inner-icon="print"
                     variant="outlined"
                     density="compact"
@@ -53,17 +53,17 @@
                   <PrinterTagFilter
                     v-model="selectedTags"
                     :tags="tags"
-                    label="Filter by Tags"
+                    :label="t('grid.filterByTags')"
                     class="mb-3"
                   />
                   <PrinterTypeFilter
                     v-model="selectedPrinterTypes"
-                    label="Filter by Type"
+                    :label="t('grid.filterByType')"
                     class="mb-3"
                   />
                   <v-checkbox
                     v-model="showOnlyUnavailable"
-                    label="Show only unavailable cameras"
+                    :label="t('cameras.onlyUnavailable')"
                     density="compact"
                     hide-details
                   />
@@ -75,7 +75,7 @@
                     size="small"
                     @click="clearFilters"
                   >
-                    Clear All
+                    {{ t('cameras.clearAll') }}
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -83,7 +83,7 @@
 
             <v-text-field
               v-model="searchQuery"
-              placeholder="Search cameras by name..."
+              :placeholder="t('cameras.search')"
               prepend-inner-icon="search"
               variant="outlined"
               density="compact"
@@ -150,10 +150,10 @@
           search_off
         </v-icon>
         <div class="text-h6 text-medium-emphasis mb-2">
-          No cameras match your filters
+          {{ t('cameras.noMatch') }}
         </div>
         <div class="text-body-2 text-medium-emphasis mb-4">
-          Try adjusting your search or filters
+          {{ t('cameras.noMatchHint') }}
         </div>
       </v-card>
 
@@ -184,7 +184,7 @@
                 <v-icon size="32">add_a_photo</v-icon>
               </v-avatar>
               <div class="text-h6 font-weight-bold mb-2">
-                Get Started
+                {{ t('cameras.getStarted') }}
               </div>
               <div class="text-body-2 text-medium-emphasis mb-4 px-4">
                 Add your first camera stream to monitor your 3D printers
@@ -195,7 +195,7 @@
                 size="small"
               >
                 <v-icon start>add</v-icon>
-                Add Camera
+                {{ t('cameras.addCamera') }}
               </v-btn>
             </div>
           </v-card>
@@ -257,7 +257,7 @@
             >
               <img
                 v-if="camera.cameraStream.id"
-                alt="Camera stream"
+                :alt="t('cameras.stream')"
                 v-show="camera.cameraStream.id && !cameraErrors[camera.cameraStream.id] && !cameraLoading[camera.cameraStream.id]"
                 :src="camera.cameraStream.streamURL"
                 class="camera-stream"
@@ -274,7 +274,7 @@
                   color="primary"
                   size="48"
                 />
-                <div class="text-caption mt-2">Connecting...</div>
+                <div class="text-caption mt-2">{{ t('cameras.connecting') }}</div>
               </div>
               <div
                 v-if="camera.cameraStream.id && cameraErrors[camera.cameraStream.id]"
@@ -284,8 +284,8 @@
                   size="48"
                   color="error"
                 >videocam_off</v-icon>
-                <div class="text-body-2 font-weight-bold mt-2">Camera stream unavailable</div>
-                <div class="text-caption text-medium-emphasis mt-1">Unable to connect to stream</div>
+                <div class="text-body-2 font-weight-bold mt-2">{{ t('cameras.unavailable') }}</div>
+                <div class="text-caption text-medium-emphasis mt-1">{{ t('cameras.unableToConnect') }}</div>
               </div>
             </div>
 
@@ -297,7 +297,7 @@
                 @click="updateCamera(camera.cameraStream.id)"
               >
                 <v-icon start>edit</v-icon>
-                Edit
+                {{ t('common.edit') }}
               </v-btn>
               <v-btn
                 v-if="camera.printer"
@@ -307,7 +307,7 @@
                 @click="openPrinterSideNav(camera.printer)"
               >
                 <v-icon start>folder</v-icon>
-                Printer Files
+                {{ t('cameras.printerFiles') }}
               </v-btn>
               <v-spacer />
               <v-btn
@@ -317,7 +317,7 @@
                 @click="confirmDeleteCamera(camera)"
               >
                 <v-icon start>delete</v-icon>
-                Delete
+                {{ t('common.delete') }}
               </v-btn>
             </v-card-actions>
           </v-card>
@@ -328,6 +328,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, reactive, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { CameraStreamService } from '@/backend/camera-stream.service'
@@ -342,6 +343,8 @@ import { getPrinterTypeName } from '@/shared/printer-types.constants'
 import { usePrinterFilters } from '@/shared/printer-filter.composable'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
+
+const { t } = useI18n()
 
 const route = useRoute()
 const printerStore = usePrinterStore()
@@ -398,8 +401,8 @@ const deleteMutation = useMutation({
 // Printer filter options
 const printerFilterOptions = computed(() => {
   const options: { title: string; value: number | null }[] = [
-    { title: 'All Cameras', value: null },
-    { title: 'Unassigned Cameras', value: -1 }
+    { title: t('cameras.all'), value: null },
+    { title: t('cameras.unassigned'), value: -1 }
   ]
 
   printerStore.printers.forEach((printer) => {
@@ -523,7 +526,7 @@ function updateCamera(cameraId?: number) {
 function confirmDeleteCamera(camera: CameraWithPrinter) {
   const cameraName =
     camera.cameraStream.name || camera.printer?.name || 'this camera'
-  if (confirm(`Are you sure you want to delete ${cameraName}?`)) {
+  if (confirm(t('cameras.confirmDelete', { name: cameraName }))) {
     deleteCamera(camera.cameraStream.id)
   }
 }

@@ -29,8 +29,7 @@
                 </v-btn>
               </template>
               <template v-slot:default>
-                The user will be set to verified and assigned roles. Please
-                share the username and password with them manually.
+                {{ t('users.createHint') }}
               </template>
             </v-tooltip>
           </span>
@@ -49,14 +48,14 @@
                     v-model="formData.username"
                     :rules="[rules.required, rules.minLength]"
                     autofocus
-                    label="Username*"
+                    :label="t('login.username') + '*'"
                     prepend-icon="person"
                     required
                   />
                   <v-text-field
                     v-model="formData.password"
                     :rules="[rules.required, rules.password]"
-                    label="Password*"
+                    :label="t('login.password') + '*'"
                     prepend-icon="lock"
                     required
                     type="password"
@@ -64,7 +63,7 @@
                   <v-text-field
                     v-model="passwordConfirm"
                     :rules="[rules.required, rules.passwordMatch]"
-                    label="Confirm Password*"
+                    :label="t('users.confirmPassword') + '*'"
                     prepend-icon="lock"
                     required
                     type="password"
@@ -73,7 +72,7 @@
                     v-model="formData.roles"
                     :items="roles.map((r) => ({ text: r.name, value: r.name }))"
                     :rules="[rules.required]"
-                    label="Roles*"
+                    :label="t('users.roles') + '*'"
                     multiple
                     prepend-icon="shield"
                     required
@@ -85,18 +84,18 @@
         </v-row>
       </v-card-text>
       <v-card-actions>
-        <em class="text-red"> * indicates required field </em>
+        <em class="text-red"> {{ t('common.requiredHint') }} </em>
         <v-spacer />
         <v-btn
           variant="text"
           @click="closeDialog"
-          >Close</v-btn
+          >{{ t('common.close') }}</v-btn
         >
         <v-btn
           color="blue-darken-1"
           variant="text"
           @click="submit"
-          >Create</v-btn
+          >{{ t('common.create') }}</v-btn
         >
       </v-card-actions>
     </v-card>
@@ -104,6 +103,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { generateInitials } from '@/shared/noun-adjectives.data'
 import { UserService } from '@/backend/user.service'
@@ -112,6 +112,8 @@ import { useDialog } from '@/shared/dialog.composable'
 import { appConstants } from '@/shared/app.constants'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { Role } from '@/models/user.model'
+
+const { t } = useI18n()
 
 interface CreateUserForm {
   username: string
@@ -138,7 +140,7 @@ async function onDialogOpened() {
     roles.value = await UserService.listRoles()
   } catch (error) {
     snackbar.openErrorMessage({
-      title: 'Failed to load roles',
+      title: t('users.rolesLoadFailed'),
       subtitle: error instanceof Error ? error.message : 'Unknown error'
     })
   }
@@ -151,19 +153,19 @@ const avatarInitials = computed(() => {
 })
 
 const rules = {
-  required: (value: string) => !!value || 'Required field',
+  required: (value: string) => !!value || t('common.required'),
   minLength: (value: string) =>
     value.length >= appConstants.minUsernameLength ||
-    `Minimum ${appConstants.minUsernameLength} characters`,
+    t('users.minChars', { n: appConstants.minUsernameLength }),
   password: (value: string) => {
     const hasMinLength = value.length >= 8
 
-    if (!hasMinLength) return 'Password must be at least 8 characters'
+    if (!hasMinLength) return t('setup.passwordMin')
 
     return true
   },
   passwordMatch: (value: string) =>
-    value === formData.value.password || 'Passwords must match'
+    value === formData.value.password || t('setup.passwordsDontMatch')
 }
 
 const validateFormData = () => {
@@ -171,22 +173,22 @@ const validateFormData = () => {
     !formData.value.username ||
     formData.value.username.length < appConstants.minUsernameLength
   ) {
-    snackbar.openErrorMessage({ title: 'Invalid username' })
+    snackbar.openErrorMessage({ title: t('users.invalidUsername') })
     return false
   }
   if (
     !formData.value.password ||
     rules.password(formData.value.password) !== true
   ) {
-    snackbar.openErrorMessage({ title: 'Invalid password' })
+    snackbar.openErrorMessage({ title: t('users.invalidPassword') })
     return false
   }
   if (formData.value.password !== passwordConfirm.value) {
-    snackbar.openErrorMessage({ title: 'Passwords do not match' })
+    snackbar.openErrorMessage({ title: t('setup.passwordsDontMatch') })
     return false
   }
   if (!formData.value.roles.length) {
-    snackbar.openErrorMessage({ title: 'Please select a role' })
+    snackbar.openErrorMessage({ title: t('users.selectRole') })
     return false
   }
   return true
@@ -197,12 +199,12 @@ const submit = async () => {
   try {
     await UserService.createUser(formData.value)
     snackbar.openInfoMessage({
-      title: `User ${formData.value.username} created successfully`
+      title: t('users.created', { name: formData.value.username })
     })
     closeDialog()
   } catch (error) {
     snackbar.openErrorMessage({
-      title: 'Failed to create user',
+      title: t('users.createFailed'),
       subtitle: error instanceof Error ? error.message : 'Unknown error'
     })
   }

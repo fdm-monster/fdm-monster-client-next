@@ -1,19 +1,19 @@
 <template>
   <v-card>
     <v-card-text>
-      <SettingSection :usecols="false" title="Login and registration">
+      <SettingSection :usecols="false" :title="t('protection.loginTitle')">
         <v-row>
           <v-col cols="4" lg="3" sm="12" xl="2">
             <v-checkbox
               v-model="loginRequired"
-              label="Require Login"
+              :label="t('protection.requireLogin')"
               @change="setLoginRequired"
             />
           </v-col>
           <v-col cols="4" lg="3" sm="12" xl="2">
             <v-checkbox
               v-model="registrationEnabled"
-              label="Enable Registration"
+              :label="t('setup.enableRegistration')"
               @change="setRegistrationEnabled"
             />
           </v-col>
@@ -22,7 +22,7 @@
 
       <v-divider />
 
-      <SettingSection :usecols="false" title="Login expiry settings (advanced)">
+      <SettingSection :usecols="false" :title="t('protection.expiryTitle')">
         <v-alert class="mb-6" color="secondary">
           <v-icon>info</v-icon> &nbsp; Be cautious, setting the wrong expiry
           could make you lose access to the server or make your user
@@ -34,7 +34,7 @@
             <v-text-field
               v-model="jwtExpiresIn"
               :rules="[(val) => !!val && val >= 120 && val <= 120 * 60]"
-              label="JWT Expiry (seconds)"
+              :label="t('protection.jwtExpiry')"
             />
           </v-col>
         </v-row>
@@ -43,7 +43,7 @@
           <v-col cols="4" lg="3" sm="12" xl="2">
             <v-checkbox
               v-model="refreshTokenAttemptsEnabled"
-              label="Enable Refresh Token Attempts"
+              :label="t('protection.enableRefresh')"
               @change="onRefreshTokenEnabledChange()"
             />
           </v-col>
@@ -53,7 +53,7 @@
               v-model="refreshTokenAttempts"
               :disabled="!refreshTokenAttemptsEnabled"
               :rules="[(val) => !!val && val >= 1]"
-              label="Refresh Token Attempts (disabled: -1, range: 1 to 50)"
+              :label="t('protection.refreshAttempts')"
               type="number"
             />
           </v-col>
@@ -62,7 +62,7 @@
             <v-text-field
               v-model="refreshTokenExpiry"
               :rules="[(val) => !!val && val >= 1 && val <= 30]"
-              label="Refresh Token Expiry (days)"
+              :label="t('protection.refreshExpiry')"
             />
           </v-col>
         </v-row>
@@ -73,7 +73,7 @@
               color="primary"
               @click="saveLoginExpirySettings()"
             >
-              save login expiry settings
+              {{ t('protection.saveExpiry') }}
             </v-btn>
           </v-col>
           <v-col cols="4" lg="3" sm="12" xl="2">
@@ -81,7 +81,7 @@
               color="default"
               @click="resetLoginExpirySettingsToDefault()"
             >
-              reset to default
+              {{ t('protection.reset') }}
             </v-btn>
           </v-col>
         </v-row>
@@ -91,6 +91,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { SettingsService } from '@/backend'
 import { useSnackbar } from '@/shared/snackbar.composable'
@@ -98,6 +99,8 @@ import { useAuthStore } from '@/store/auth.store'
 import { useRouter } from 'vue-router'
 import { RouteNames } from '@/router/route-names'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const snackbar = useSnackbar()
@@ -144,7 +147,7 @@ async function setLoginRequired() {
   const loginRequiredVal = loginRequired.value
   if (
     !loginRequiredVal &&
-    !confirm('Disabling login will expose your server. Continue?')
+    !confirm(t('protection.confirmDisable'))
   ) {
     return
   }
@@ -159,7 +162,7 @@ async function setLoginRequired() {
   } else {
     await router.push({ name: RouteNames.Login })
   }
-  snackbar.info('Login Required settings updated')
+  snackbar.info(t('protection.loginUpdated'))
 }
 
 async function setRegistrationEnabled() {
@@ -167,7 +170,7 @@ async function setRegistrationEnabled() {
     registrationEnabled.value
   )
   await authStore.checkAuthenticationRequirements()
-  snackbar.info('Registration settings updated')
+  snackbar.info(t('protection.registrationUpdated'))
 }
 
 async function resetLoginExpirySettingsToDefault() {
@@ -176,7 +179,7 @@ async function resetLoginExpirySettingsToDefault() {
   refreshTokenAttempts.value = -1
   refreshTokenExpiry.value = 14
   await saveLoginExpirySettings()
-  snackbar.info('Login expiry settings reset to default')
+  snackbar.info(t('protection.expiryReset'))
 }
 
 async function saveLoginExpirySettings() {
@@ -204,6 +207,6 @@ async function saveLoginExpirySettings() {
     refreshTokenAttempts.value,
     refreshTokenExpiry.value * 24 * 3600
   )
-  snackbar.info('Login expiry settings updated')
+  snackbar.info(t('protection.expiryUpdated'))
 }
 </script>

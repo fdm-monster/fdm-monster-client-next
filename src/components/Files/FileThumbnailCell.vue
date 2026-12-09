@@ -7,7 +7,7 @@
     <v-img
       v-if="thumbnailUrl"
       :src="thumbnailUrl"
-      alt="Job thumbnail"
+      :alt="t('files.thumbnail.cellAlt')"
       class="thumbnail-image"
     >
       <div class="thumbnail-overlay">
@@ -28,11 +28,14 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useFileStorageThumbnailQuery } from '@/queries/file-storage-thumbnail.query'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import type { ThumbnailInfo } from '@/backend/file-storage.service'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   fileStorageId: string | null

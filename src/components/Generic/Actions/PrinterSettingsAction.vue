@@ -12,7 +12,7 @@
         <v-icon>settings</v-icon>
       </v-btn>
     </template>
-    <template v-slot:default>Update printer settings</template>
+    <template v-slot:default>{{ $t('actions.printerSettings') }}</template>
   </v-tooltip>
 </template>
 

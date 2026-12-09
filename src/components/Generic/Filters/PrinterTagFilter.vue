@@ -6,7 +6,7 @@
     :items="tags"
     item-title="name"
     item-value="id"
-    :label="label"
+    :label="label ?? t('grid.filterByTags')"
     :prepend-inner-icon="prependInnerIcon"
     :prepend-icon="prependIcon"
     :variant="variant"
@@ -44,7 +44,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import type { TagDto } from '@/backend/printer-tag.service'
+
+const { t } = useI18n()
 
 defineOptions({
   inheritAttrs: false
@@ -65,7 +68,7 @@ withDefaults(defineProps<{
   hideDetails?: boolean
   hideWhenEmpty?: boolean
 }>(), {
-  label: 'Filter by tags',
+  label: undefined,
   prependInnerIcon: 'label',
   variant: 'outlined',
   density: 'compact',

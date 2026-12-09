@@ -11,7 +11,7 @@
           <v-icon small class="mr-1">{{
             debugStore.enabled ? "mdi:mdi-stop" : "mdi:mdi-play"
           }}</v-icon>
-          {{ debugStore.enabled ? "Stop" : "Start" }}
+          {{ debugStore.enabled ? t('debugSocket.stop') : t('debugSocket.start') }}
         </v-btn>
 
         <v-btn
@@ -23,12 +23,12 @@
           <v-icon small class="mr-1">{{
             debugStore.paused ? "play_arrow" : "pause"
           }}</v-icon>
-          {{ debugStore.paused ? "Resume" : "Pause" }}
+          {{ debugStore.paused ? t('sideNav.resume') : t('sideNav.pause') }}
         </v-btn>
 
         <v-btn small color="default" @click="debugStore.clearMessages()">
           <v-icon small class="mr-1">delete</v-icon>
-          Clear
+          {{ t('debugSocket.clear') }}
         </v-btn>
 
         <v-spacer />
@@ -43,7 +43,7 @@
           dense
           hide-details
           outlined
-          placeholder="Filter..."
+          :placeholder="t('debugSocket.filter')"
           prepend-inner-icon="search"
           clearable
           style="max-width: 200px"
@@ -54,7 +54,7 @@
           v-model="autoScroll"
           dense
           hide-details
-          label="Auto-scroll"
+          :label="t('debugSocket.autoScroll')"
           class="mt-0 pt-0"
         />
       </div>
@@ -84,8 +84,8 @@
           <div class="mt-2 grey--text">
             {{
               debugStore.enabled
-                ? "Waiting for messages..."
-                : "Click Start to begin capturing"
+                ? t('debugSocket.waiting')
+                : t('debugSocket.clickStart')
             }}
           </div>
         </div>
@@ -95,10 +95,13 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, watch, nextTick, onMounted } from "vue";
 import { useDebugSocketStore, SocketMessage } from "@/store/debug-socket.store";
 import { useDialog } from "@/shared/dialog.composable";
 import { DialogName } from "@/components/Generic/Dialogs/dialog.constants";
+
+const { t } = useI18n()
 
 const debugStore = useDebugSocketStore();
 const jsonViewerDialog = useDialog(DialogName.JsonViewerDialog);

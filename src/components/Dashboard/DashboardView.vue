@@ -4,7 +4,7 @@
     <v-row class="mb-6">
       <v-col>
         <div class="text-center mb-2">
-          <h1 class="text-h4 font-weight-bold">Welcome to FDM Monster</h1>
+          <h1 class="text-h4 font-weight-bold">{{ t('dashboard.welcome') }}</h1>
           <p class="text-subtitle-1 text-medium-emphasis mb-0">
             Manage your 3D print farm with ease
           </p>
@@ -18,28 +18,28 @@
         <v-card class="text-center pa-4" elevation="2">
           <v-icon color="green" size="48" class="mb-2">print</v-icon>
           <h2 class="text-h4 font-weight-bold text-green">{{ printingCount }}</h2>
-          <p class="text-subtitle-2">Currently Printing</p>
+          <p class="text-subtitle-2">{{ t('dashboard.printing') }}</p>
         </v-card>
       </v-col>
       <v-col cols="12" sm="6" md="3">
         <v-card class="text-center pa-4" elevation="2">
           <v-icon color="blue" size="48" class="mb-2">settings</v-icon>
           <h2 class="text-h4 font-weight-bold text-blue">{{ operationalCount }}</h2>
-          <p class="text-subtitle-2">Ready to Print</p>
+          <p class="text-subtitle-2">{{ t('dashboard.ready') }}</p>
         </v-card>
       </v-col>
       <v-col cols="12" sm="6" md="3">
         <v-card class="text-center pa-4" elevation="2">
           <v-icon color="orange" size="48" class="mb-2">warning</v-icon>
           <h2 class="text-h4 font-weight-bold text-orange">{{ offlineCount }}</h2>
-          <p class="text-subtitle-2">Offline / Issues</p>
+          <p class="text-subtitle-2">{{ t('dashboard.offline') }}</p>
         </v-card>
       </v-col>
       <v-col cols="12" sm="6" md="3">
         <v-card class="text-center pa-4" elevation="2">
           <v-icon color="purple" size="48" class="mb-2">inventory</v-icon>
           <h2 class="text-h4 font-weight-bold text-purple">{{ totalPrinters }}</h2>
-          <p class="text-subtitle-2">Total Printers</p>
+          <p class="text-subtitle-2">{{ t('dashboard.total') }}</p>
         </v-card>
       </v-col>
     </v-row>
@@ -53,9 +53,9 @@
           class="mb-4"
           icon="rocket_launch"
         >
-          <v-alert-title class="mb-2">Welcome to FDM Monster!</v-alert-title>
+          <v-alert-title class="mb-2">{{ t('dashboard.welcomeNew') }}</v-alert-title>
           <p class="mb-3">
-            It looks like you're just getting started. Let's help you set up your 3D print farm.
+            {{ t('dashboard.gettingStarted') }}
           </p>
           <v-btn
             color="primary"
@@ -64,14 +64,14 @@
             @click="goToPrinterGrid"
           >
             <v-icon class="mr-2">add</v-icon>
-            Add Your First Printer
+            {{ t('dashboard.addFirstPrinter') }}
           </v-btn>
           <v-btn
             variant="outlined"
             @click="viewDocumentation"
           >
             <v-icon class="mr-2">help</v-icon>
-            View Documentation
+            {{ t('dashboard.viewDocs') }}
           </v-btn>
         </v-alert>
       </v-col>
@@ -83,7 +83,7 @@
         <v-card class="pa-4" elevation="2">
           <h3 class="text-h6 mb-4 d-flex align-center">
             <v-icon class="mr-2">flash_on</v-icon>
-            Quick Actions
+            {{ t('sideNav.quickActions') }}
           </h3>
           <v-btn-group class="d-flex flex-wrap ga-2">
             <v-btn
@@ -92,7 +92,7 @@
               @click="goToPrinterGrid"
             >
               <v-icon class="mr-2">view_module</v-icon>
-              View Printer Grid
+              {{ t('dashboard.viewGrid') }}
             </v-btn>
             <v-btn
               color="secondary"
@@ -100,7 +100,7 @@
               @click="goToPrinterList"
             >
               <v-icon class="mr-2">view_module</v-icon>
-              View Printer List
+              {{ t('dashboard.viewList') }}
             </v-btn>
             <v-btn
               color="success"
@@ -108,7 +108,7 @@
               @click="goToCameras"
             >
               <v-icon class="mr-2">camera_alt</v-icon>
-              View Cameras
+              {{ t('dashboard.viewCameras') }}
             </v-btn>
             <v-btn
               color="warning"
@@ -116,7 +116,7 @@
               @click="gotoJobs"
             >
               <v-icon class="mr-2">analytics</v-icon>
-              View Jobs
+              {{ t('dashboard.viewJobs') }}
             </v-btn>
             <v-btn
               variant="elevated"
@@ -124,7 +124,7 @@
               @click="openYamlDialog"
             >
               <v-icon class="mr-2">code</v-icon>
-              Import/Export backup
+              {{ t('printers.backup') }}
             </v-btn>
             <v-btn
               variant="elevated"
@@ -132,7 +132,7 @@
               @click="openOctoFarmImportDialog"
             >
               <v-icon class="mr-2">publish</v-icon>
-              Import OctoFarm printers
+              {{ t('dashboard.importOctoFarm') }}
             </v-btn>
           </v-btn-group>
         </v-card>
@@ -146,18 +146,18 @@
           <div class="d-flex align-center justify-space-between mb-4">
             <h3 class="text-h6 d-flex align-center">
               <v-icon class="mr-2">timeline</v-icon>
-              Farm Status Overview
+              {{ t('dashboard.farmStatus') }}
             </h3>
             <div class="d-flex align-center ga-2">
               <PrinterTagFilter
                 v-model="selectedTags"
                 :tags="tags"
-                label="Tags"
+                :label="t('printers.headers.tags')"
                 style="width: 200px"
               />
               <PrinterTypeFilter
                 v-model="selectedPrinterTypes"
-                label="Type"
+                :label="t('printers.headers.type')"
                 style="width: 200px"
               />
             </div>
@@ -184,7 +184,7 @@
                   size="x-small"
                   variant="elevated"
                 >
-                  {{ getPrinterStatus(printer) }}
+                  {{ t('dashboard.status.' + getPrinterStatus(printer)) }}
                 </v-chip>
                 <div v-if="isPrinterPrintingState(printer)" class="mt-2">
                   <v-progress-linear
@@ -207,7 +207,7 @@
                 size="small"
                 @click="goToPrinterGrid"
               >
-                View All {{ totalPrinters }} Printers
+                {{ t('dashboard.viewAll', { n: totalPrinters }) }}
               </v-btn>
             </div>
           </div>
@@ -221,9 +221,9 @@
             >
               add_circle
             </v-icon>
-            <h3 class="text-h6 mb-2">No printers configured</h3>
+            <h3 class="text-h6 mb-2">{{ t('dashboard.noPrinters') }}</h3>
             <p class="text-body-2 text-medium-emphasis mb-4">
-              Add your first 3D printer to start monitoring your farm
+              {{ t('dashboard.noPrintersHint') }}
             </p>
             <v-btn
               color="primary"
@@ -231,7 +231,7 @@
               @click="goToPrinterGrid"
             >
               <v-icon class="mr-2">add</v-icon>
-              Add Printer
+              {{ t('dashboard.addPrinter') }}
             </v-btn>
           </div>
         </v-card>
@@ -241,13 +241,13 @@
         <v-card class="pa-4 fill-height" elevation="2">
           <h3 class="text-h6 mb-4 d-flex align-center">
             <v-icon class="mr-2">trending_up</v-icon>
-            Performance Insights
+            {{ t('dashboard.insights') }}
           </h3>
 
           <!-- Farm efficiency metrics -->
           <div class="mb-4">
             <div class="d-flex justify-space-between align-center mb-2">
-              <span class="text-body-2">Farm Utilization</span>
+              <span class="text-body-2">{{ t('dashboard.utilization') }}</span>
               <strong>{{ farmUtilization }}%</strong>
             </div>
             <v-progress-linear
@@ -260,7 +260,7 @@
 
           <div class="mb-4">
             <div class="d-flex justify-space-between align-center mb-2">
-              <span class="text-body-2">Success Rate (24h)</span>
+              <span class="text-body-2">{{ t('dashboard.successRate') }}</span>
               <strong class="text-green">{{ successRate }}%</strong>
             </div>
             <v-progress-linear
@@ -274,15 +274,15 @@
           <!-- Quick stats -->
           <div class="mt-6">
             <div class="d-flex justify-space-between py-2 border-b">
-              <span class="text-body-2">Active Jobs</span>
+              <span class="text-body-2">{{ t('dashboard.activeJobs') }}</span>
               <strong>{{ activeJobs }}</strong>
             </div>
             <div class="d-flex justify-space-between py-2 border-b">
-              <span class="text-body-2">Queue Length</span>
+              <span class="text-body-2">{{ t('dashboard.queueLength') }}</span>
               <strong>{{ queueLength }}</strong>
             </div>
             <div class="d-flex justify-space-between py-2">
-              <span class="text-body-2">Avg. Print Time</span>
+              <span class="text-body-2">{{ t('dashboard.avgPrintTime') }}</span>
               <strong>{{ avgPrintTime }}</strong>
             </div>
           </div>
@@ -295,7 +295,7 @@
             @click="gotoJobs"
           >
             <v-icon class="mr-2">analytics</v-icon>
-            View Job Analytics
+            {{ t('dashboard.viewAnalytics') }}
           </v-btn>
         </v-card>
       </v-col>
@@ -304,6 +304,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePrinterStore } from '@/store/printer.store'
@@ -325,6 +326,8 @@ import {
   formatPrintTime
 } from '@/shared/dashboard-statistics'
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const printerStore = usePrinterStore()

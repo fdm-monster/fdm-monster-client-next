@@ -2,8 +2,8 @@
   <v-card>
     <v-card-text>
       <SettingSection
-        title="Experimental Server Features"
-        tooltip="Moonraker support is currently in beta, use at your own risk."
+        :title="t('experimental.title')"
+        :tooltip="t('experimental.tooltip')"
         :usecols="false"
       >
         <div class="d-flex align-center mb-2">
@@ -12,7 +12,7 @@
             :disabled="isMoonrakerSupportLoading"
             @change="updateMoonrakerSupport"
             hide-details
-            label="Enable Experimental Moonraker Support"
+            :label="t('experimental.moonraker')"
           />
           <v-progress-circular
             v-if="isMoonrakerSupportLoading"
@@ -27,8 +27,7 @@
         </div>
 
         <v-alert v-if="experimentalMoonrakerSupport" color="warning" variant="tonal" class="mb-2">
-          Disabling Moonraker support will disable all printers of type Moonraker. You need to
-          re-enable them after re-enabling this feature.
+          {{ t('experimental.moonrakerWarning') }}
         </v-alert>
 
         <div class="d-flex align-center mb-2">
@@ -37,7 +36,7 @@
             :disabled="isPrusaLinkSupportLoading"
             @change="updatePrusaLinkSupport"
             hide-details
-            label="Enable Experimental PrusaLink Support"
+            :label="t('experimental.prusaLink')"
           />
           <v-progress-circular
             v-if="isPrusaLinkSupportLoading"
@@ -57,7 +56,7 @@
             :disabled="isBambuSupportLoading"
             @change="updateBambuSupport"
             hide-details
-            label="Enable Experimental Bambu Support"
+            :label="t('experimental.bambu')"
           />
           <v-progress-circular
             v-if="isBambuSupportLoading"
@@ -76,9 +75,12 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { SettingsService } from '@/backend'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const experimentalMoonrakerSupport = ref(false)
 const experimentalPrusaLinkSupport = ref(false)

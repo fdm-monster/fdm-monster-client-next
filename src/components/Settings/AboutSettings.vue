@@ -1,16 +1,15 @@
 <template>
   <v-card>
-    <v-card-title>About FDM Monster</v-card-title>
+    <v-card-title>{{ t('about.title') }}</v-card-title>
     <v-card-text>
       <p>
-        FDM Monster is an open-source 3D printing farm management system created
-        by David Zwart in 2021.
+        {{ t('about.description') }}
       </p>
       <p class="mt-4">
-        <strong>Server version:</strong> {{ serverVersion }}<br />
-        <strong>Client version:</strong> {{ version }}<br />
-        <strong v-if="monsterPiVersion">MonsterPi version: {{ monsterPiVersion }}</strong>
-        <strong v-else>No MonsterPi distro detected.</strong>
+        <strong>{{ t('about.serverVersion') }}:</strong> {{ serverVersion }}<br />
+        <strong>{{ t('about.clientVersion') }}:</strong> {{ version }}<br />
+        <strong v-if="monsterPiVersion">{{ t('about.monsterPiVersion') }}: {{ monsterPiVersion }}</strong>
+        <strong v-else>{{ t('upgrade.noMonsterPi') }}</strong>
       </p>
       <v-btn
         class="mt-3"
@@ -18,11 +17,11 @@
         to="/settings/software-upgrade"
       >
         <v-icon>mdi:mdi-upgrade</v-icon>
-        Visit Upgrade Settings
+        {{ t('about.upgradeSettings') }}
       </v-btn>
     </v-card-text>
 
-    <v-card-title>Documentation & Support</v-card-title>
+    <v-card-title>{{ t('about.docsSupport') }}</v-card-title>
     <v-card-text>
       <v-btn
         href="https://docs.fdm-monster.net"
@@ -31,7 +30,7 @@
         class="mb-2"
       >
         <v-icon class="mr-2">menu_book</v-icon>
-        Documentation
+        {{ t('common.documentation') }}
       </v-btn>
       <br />
 
@@ -41,7 +40,7 @@
       <GithubIssuesButton />
     </v-card-text>
 
-    <v-card-title>Author</v-card-title>
+    <v-card-title>{{ t('about.author') }}</v-card-title>
     <v-card-text>
       <div class="d-flex align-center">
         <img
@@ -80,11 +79,14 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { AppService } from '@/backend/app.service'
 import { version as clientVersion } from '../../../package.json'
 import DiscordInviteButton from '@/components/Generic/Actions/DiscordInviteButton.vue'
 import GithubIssuesButton from '@/components/Generic/Actions/GithubIssuesButton.vue'
+
+const { t } = useI18n()
 
 const serverVersion = ref('')
 const monsterPiVersion = ref<string | null>('')

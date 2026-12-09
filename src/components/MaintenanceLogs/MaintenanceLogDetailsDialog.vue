@@ -7,7 +7,7 @@
     <v-card v-if="log">
       <v-card-title class="d-flex align-center py-3 px-4">
         <v-icon class="mr-2" color="primary">info</v-icon>
-        <span class="text-h6">Maintenance Log Details</span>
+        <span class="text-h6">{{ t('maintenanceLogs.detailsTitle') }}</span>
         <v-spacer/>
         <v-btn
           icon="close"
@@ -22,19 +22,19 @@
         <v-row>
           <!-- Status -->
           <v-col cols="12">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Status</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.status') }}</div>
             <v-chip
               :color="log.completed ? 'success' : 'warning'"
               :icon="log.completed ? 'check_circle' : 'build'"
               variant="elevated"
             >
-              {{ log.completed ? 'Completed' : 'Active' }}
+              {{ log.completed ? t('maintenanceLogs.completed') : t('maintenanceLogs.active') }}
             </v-chip>
           </v-col>
 
           <!-- Printer Information -->
           <v-col cols="12" md="6">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Printer</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('printerControl.printer') }}</div>
             <div class="d-flex align-center">
               <v-avatar size="32" class="mr-2" color="primary">
                 <v-icon>print</v-icon>
@@ -52,7 +52,7 @@
 
           <!-- Created Information -->
           <v-col cols="12" md="6">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Created</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('files.details.created') }}</div>
             <div class="d-flex align-center">
               <v-avatar size="32" class="mr-2" color="secondary">
                 <v-icon>person</v-icon>
@@ -70,7 +70,7 @@
 
           <!-- Completed Information -->
           <v-col v-if="log.completed && log.completedBy" cols="12" md="6">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Completed</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.completed') }}</div>
             <div class="d-flex align-center">
               <v-avatar size="32" class="mr-2" color="secondary">
                 <v-icon>person</v-icon>
@@ -88,7 +88,7 @@
 
           <!-- Duration -->
           <v-col cols="12" md="6">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Duration</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.duration') }}</div>
             <v-chip
               :color="log.completed ? 'info' : 'warning'"
               prepend-icon="schedule"
@@ -104,11 +104,11 @@
 
           <!-- Cause -->
           <v-col cols="12">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Cause</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.cause') }}</div>
             <v-card variant="tonal" color="warning">
               <v-card-text>
                 <div class="text-body-1">
-                  {{ log.metadata?.cause || 'No cause specified' }}
+                  {{ log.metadata?.cause || t('maintenanceLogs.noCause') }}
                 </div>
               </v-card-text>
             </v-card>
@@ -116,7 +116,7 @@
 
           <!-- Parts Involved -->
           <v-col v-if="log.metadata?.partsInvolved?.length" cols="12">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Parts Involved</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceDialog.parts') }}</div>
             <div class="d-flex flex-wrap ga-2">
               <v-chip
                 v-for="(part, index) in log.metadata.partsInvolved"
@@ -132,7 +132,7 @@
 
           <!-- Notes -->
           <v-col v-if="log.metadata?.notes" cols="12">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Notes</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.notes') }}</div>
             <v-card variant="outlined">
               <v-card-text>
                 <div class="text-body-1" style="white-space: pre-wrap;">
@@ -144,7 +144,7 @@
 
           <!-- Completion Notes -->
           <v-col v-if="log.metadata?.completionNotes" cols="12">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Completion Notes</div>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">{{ t('maintenanceLogs.completionNotes') }}</div>
             <v-card variant="tonal" color="success">
               <v-card-text>
                 <div class="text-body-1" style="white-space: pre-wrap;">
@@ -164,7 +164,7 @@
           variant="text"
           @click="close"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
         <v-btn
           v-if="!log.completed"
@@ -173,7 +173,7 @@
           prepend-icon="check_circle"
           @click="handleComplete"
         >
-          Mark as Completed
+          {{ t('maintenanceLogs.markCompleted') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -181,10 +181,13 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { PrinterMaintenanceLog } from '@/models/printers/printer-maintenance-log.model'
 import { PrinterMaintenanceLogService } from '@/backend'
 import { useFloorStore } from '@/store/floor.store'
 import { formatDate, formatDuration } from '@/utils/date-time.utils'
+
+const { t } = useI18n()
 
 const floorStore = useFloorStore()
 
@@ -203,9 +206,9 @@ function close() {
 }
 
 function getFloorName(printerId: number | null): string {
-  if (!printerId) return 'Unknown'
+  if (!printerId) return t('common.unknown')
   const floor = floorStore.floorOfPrinter(printerId)
-  return floor?.name || 'No floor assigned'
+  return floor?.name || t('printers.noFloor')
 }
 
 function calculateDuration() {

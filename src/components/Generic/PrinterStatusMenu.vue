@@ -6,7 +6,7 @@
     min-width="300"
   >
     <template #activator="{ props }">
-      <v-tooltip location="bottom" :text="`${totalPrinters} Printers`">
+      <v-tooltip location="bottom" :text="t('statusMenu.printers', { n: totalPrinters })">
         <template #activator="{ props: tooltipProps }">
           <v-btn
             variant="tonal"
@@ -14,7 +14,7 @@
             class="mr-2"
           >
             <v-icon>dashboard</v-icon>
-            <span class="d-none d-lg-inline ml-2">{{ totalPrinters }} Printers</span>
+            <span class="d-none d-lg-inline ml-2">{{ t('statusMenu.printers', { n: totalPrinters }) }}</span>
           </v-btn>
         </template>
       </v-tooltip>
@@ -23,7 +23,7 @@
     <v-card>
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">dashboard</v-icon>
-        Printer Status
+        {{ t('statusMenu.title') }}
       </v-card-title>
 
       <v-card-text class="pa-0">
@@ -32,7 +32,7 @@
             <template #prepend>
               <v-icon color="success">print</v-icon>
             </template>
-            <v-list-item-title>Printing</v-list-item-title>
+            <v-list-item-title>{{ t('printerState.printing') }}</v-list-item-title>
             <template #append>
               <v-chip size="small" color="success">{{ printingCount }}</v-chip>
             </template>
@@ -42,7 +42,7 @@
             <template #prepend>
               <v-icon color="info">ac_unit</v-icon>
             </template>
-            <v-list-item-title>Operational</v-list-item-title>
+            <v-list-item-title>{{ t('printerState.operational') }}</v-list-item-title>
             <template #append>
               <v-chip size="small" color="info">{{ operationalCount }}</v-chip>
             </template>
@@ -52,7 +52,7 @@
             <template #prepend>
               <v-icon color="warning">handyman</v-icon>
             </template>
-            <v-list-item-title>Maintenance</v-list-item-title>
+            <v-list-item-title>{{ t('printerState.maintenance') }}</v-list-item-title>
             <template #append>
               <v-chip size="small" color="warning">{{ maintenanceCount }}</v-chip>
             </template>
@@ -62,7 +62,7 @@
             <template #prepend>
               <v-icon color="error">usb_off</v-icon>
             </template>
-            <v-list-item-title>Disconnected</v-list-item-title>
+            <v-list-item-title>{{ t('printerState.disconnected') }}</v-list-item-title>
             <template #append>
               <v-chip size="small" color="error">{{ disconnectedCount }}</v-chip>
             </template>
@@ -72,7 +72,7 @@
             <template #prepend>
               <v-icon>print_disabled</v-icon>
             </template>
-            <v-list-item-title>Disabled</v-list-item-title>
+            <v-list-item-title>{{ t('printerState.disabled') }}</v-list-item-title>
             <template #append>
               <v-chip size="small">{{ disabledCount }}</v-chip>
             </template>
@@ -88,7 +88,7 @@
           prepend-icon="dashboard"
           @click="goToDashboard"
         >
-          View Dashboard
+          {{ t('statusMenu.viewDashboard') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -96,10 +96,13 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref, computed, mergeProps } from "vue";
 import { useRouter } from 'vue-router'
 import { usePrinterStore } from '@/store/printer.store'
 import { usePrinterStateStore } from '@/store/printer-state.store'
+
+const { t } = useI18n()
 
 const menu = ref(false)
 const router = useRouter()

@@ -1,58 +1,58 @@
 <template>
   <v-card>
     <v-card-text>
-      <SettingSection title="Current versions in use" :usecols="false">
-        <div>Your server's version is: {{ serverVersion }}</div>
-        <div>Your client's version is: {{ version }}</div>
+      <SettingSection :title="t('upgrade.current')" :usecols="false">
+        <div>{{ t('upgrade.serverVersion', { version: serverVersion }) }}</div>
+        <div>{{ t('upgrade.clientVersion', { version }) }}</div>
         <div v-if="monsterPiVersion">
-          Your MonsterPi version is: {{ monsterPiVersion }}
+          {{ t('upgrade.monsterPiVersion', { version: monsterPiVersion }) }}
         </div>
         <div v-else>
-          MonsterPi: No MonsterPi distro was detected.
+          {{ t('upgrade.noMonsterPi') }}
         </div>
       </SettingSection>
 
       <v-divider />
 
       <SettingSection
-        title="Server upgrade"
-        tooltip="Please visit the installation documentation for instructions"
+        :title="t('upgrade.serverTitle')"
+        :tooltip="t('upgrade.serverTooltip')"
         :usecols="false"
       >
         <div>
-          Please visit
+          {{ t('upgrade.pleaseVisit') }}
           <a href="https://docs.fdm-monster.net/docs/installing/">
-            the installation documentation
+            {{ t('upgrade.installDocs') }}
           </a>
-          for instructions on how to upgrade the server.
+          {{ t('upgrade.serverInstructions') }}
         </div>
       </SettingSection>
 
       <v-divider />
 
       <SettingSection
-        title="Client upgrade"
-        tooltip="Upgrade the client webapp for quickly retrieving small fixes and features"
+        :title="t('upgrade.clientTitle')"
+        :tooltip="t('upgrade.clientTooltip')"
         :usecols="false"
       >
         <div class="mb-3">
-          Please visit
+          {{ t('upgrade.pleaseVisit') }}
           <a
             href="https://docs.fdm-monster.net/docs/configuration/updating_client_bundle"
           >
-            the installation documentation
+            {{ t('upgrade.installDocs') }}
           </a>
-          for instructions on how to upgrade the client bundle.
+          {{ t('upgrade.clientInstructions') }}
         </div>
 
-        <div class="font-weight-bold mb-2">Select a release to upgrade to:</div>
+        <div class="font-weight-bold mb-2">{{ t('upgrade.selectRelease') }}:</div>
         <div class="mb-2">
-          Minimum required version: {{ minimum?.tag_name }}
+          {{ t('upgrade.minimum', { version: minimum?.tag_name }) }}
         </div>
 
-        <v-alert v-if="loading">Loading releases...</v-alert>
+        <v-alert v-if="loading">{{ t('upgrade.loading') }}</v-alert>
         <v-alert v-if="!loading && !filteredReleases?.length">
-          No releases to show.
+          {{ t('upgrade.none') }}
         </v-alert>
 
         <v-radio-group v-model="selectedRelease">
@@ -71,21 +71,20 @@
           max-width="500px"
           class="mb-3"
         >
-          You are viewing prereleases, please install such versions at your
-          own risk!
+          {{ t('upgrade.prereleaseWarning') }}
         </v-alert>
 
         <v-checkbox
           v-model="allowDowngrade"
-          label="Allow downgrade"
+          :label="t('upgrade.allowDowngrade')"
         />
         <v-checkbox
           v-model="showPreReleases"
           :disabled="getIsCurrentUnstable"
           :label="
             getIsCurrentUnstable
-              ? 'Show prerelease versions (Currently already on prerelease version)'
-              : 'Show prerelease versions'
+              ? t('upgrade.showPrereleasesCurrent')
+              : t('upgrade.showPrereleases')
           "
         />
 
@@ -95,7 +94,7 @@
             color="secondary"
             @click="loadReleases()"
           >
-            Reload release version list
+            {{ t('upgrade.reload') }}
           </v-btn>
           <v-btn
             :disabled="
@@ -106,7 +105,7 @@
             @click="clickUpdateClient(selectedRelease)"
           >
             <v-icon>upgrade</v-icon>
-            Upgrade/downgrade client
+            {{ t('upgrade.upgradeClient') }}
           </v-btn>
         </div>
       </SettingSection>
@@ -114,12 +113,15 @@
   </v-card>
 </template>
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { AppService } from '@/backend/app.service'
 import { computed, onMounted, ref } from 'vue'
 import { version as packageJsonVersion } from '../../../package.json'
 import { IRelease } from '@/models/server/client-releases.model'
 import { compare, minor } from 'semver'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const errorMessage = ref('')
 const loading = ref(true)
@@ -154,7 +156,7 @@ async function loadReleases() {
       const time = limitResetAt.toLocaleTimeString()
       const diff = rateLimit.rate.reset * 1000 - Date.now()
       const diffMinutes = Math.ceil(diff / 60000)
-      errorMessage.value = `Server has reached a rate limit of the Github API. This limit will be reset at ${time} (in ${diffMinutes} minutes)`
+      errorMessage.value = t('upgrade.rateLimit', { time, minutes: diffMinutes })
       loading.value = false
       rateLimitExceeded.value = true
       return
@@ -170,7 +172,7 @@ async function loadReleases() {
     minimum.value = clientReleases.minimum
     loadedClientReleases.value = clientReleases.releases
   } catch (e: any) {
-    errorMessage.value = 'An error occurred loading the releases: ' + e.message
+    errorMessage.value = t('upgrade.loadError', { error: e.message })
   } finally {
     loading.value = false
   }
@@ -264,7 +266,7 @@ function isCurrentRelease(release: IRelease) {
 async function clickUpdateClient(version?: string) {
   if (
     !confirm(
-      'Are you sure? This might cause breaking changes, if the server is outdated'
+      t('upgrade.confirm')
     )
   ) {
     return
