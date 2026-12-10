@@ -71,21 +71,7 @@
               data-testid="language-menu"
             />
           </template>
-          <v-list density="compact">
-            <v-list-item
-              :active="profileStore.language === null"
-              :title="t('language.automatic', { language: browserLanguageName })"
-              @click="changeLanguage(null)"
-            />
-            <v-list-item
-              v-for="language in SUPPORTED_LANGUAGES"
-              :key="language.code"
-              :active="profileStore.language === language.code"
-              :title="language.name"
-              :lang="language.code"
-              @click="changeLanguage(language.code)"
-            />
-          </v-list>
+          <LanguageList />
         </v-menu>
         <v-divider v-if="isDevEnv" />
         <v-list-item v-if="isDevEnv && expiry" disabled>
@@ -108,6 +94,31 @@
           </v-list-item-subtitle>
         </v-list-item>
       </v-list>
+    </v-menu>
+
+    <!-- Without a logged in user (e.g. login disabled) there is no account menu: show the language on its own -->
+    <v-menu
+      v-else
+      location="bottom right"
+      open-on-hover
+      transition="slide-y-transition"
+    >
+      <template #activator="{ props }">
+        <v-tooltip location="bottom" :text="t('language.label')">
+          <template #activator="{ props: tooltipProps }">
+            <v-btn
+              class="ml-2"
+              variant="tonal"
+              v-bind="mergeProps(props, tooltipProps)"
+              data-testid="language-button"
+            >
+              <v-icon>translate</v-icon>
+              <span class="d-none d-lg-inline ml-2">{{ currentLanguageLabel }}</span>
+            </v-btn>
+          </template>
+        </v-tooltip>
+      </template>
+      <LanguageList />
     </v-menu>
 
     <TooltipButton
@@ -140,7 +151,7 @@ import { useDevInstanceBadge } from '@/shared/dev-instance-badge.composable'
 import { useI18n } from 'vue-i18n'
 import { SUPPORTED_LANGUAGES } from '@/plugins/i18n'
 import { browserLanguage } from '@/shared/language'
-import { useSnackbar } from '@/shared/snackbar.composable'
+import LanguageList from '@/components/Generic/LanguageList.vue'
 
 const profileStore = useProfileStore()
 const authStore = useAuthStore()
@@ -148,7 +159,6 @@ const router = useRouter()
 const route = useRoute()
 const badge = useDevInstanceBadge()
 const { t } = useI18n()
-const snackbar = useSnackbar()
 
 const languageName = (code: string) => SUPPORTED_LANGUAGES.find((l) => l.code === code)?.name ?? code
 const browserLanguageName = computed(() => languageName(browserLanguage()))
@@ -157,15 +167,6 @@ const currentLanguageLabel = computed(() =>
     ? t('language.automatic', { language: browserLanguageName.value })
     : languageName(profileStore.language)
 )
-
-async function changeLanguage(language: string | null) {
-  try {
-    await profileStore.setLanguage(language)
-  } catch (e) {
-    console.error('Failed to save language on the server', e)
-    snackbar.error(t('language.saveFailed'))
-  }
-}
 
 // Page title translation keys based on route
 const pageTitles: Record<string, string> = {
