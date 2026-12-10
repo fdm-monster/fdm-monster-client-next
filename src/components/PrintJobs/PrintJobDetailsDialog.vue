@@ -239,9 +239,9 @@
                       <v-expansion-panel-title>
                         <div>
                           <v-icon start size="small">view_in_ar</v-icon>
-                          Plate {{ plate.plateNumber }}
+                          {{ t('jobDetails.plate', { n: plate.plateNumber }) }}
                           <v-chip size="x-small" class="ml-2" color="primary">
-                            {{ plate.objects?.length || 0 }} objects
+                            {{ t('jobDetails.objectCount', { n: plate.objects?.length || 0 }) }}
                           </v-chip>
                         </div>
                       </v-expansion-panel-title>
@@ -498,7 +498,7 @@
                 <div class="text-subtitle-2 mb-1">{{ t('jobDetails.failureReason') }}</div>
                 <div>{{ job.statistics.failureReason }}</div>
                 <div v-if="job.statistics.failureTime" class="text-caption mt-2">
-                  Failed at: {{ formatDate(job.statistics.failureTime) }}
+                  {{ t('jobDetails.failedAt') }}: {{ formatDate(job.statistics.failureTime) }}
                 </div>
               </v-alert>
             </div>

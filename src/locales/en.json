@@ -307,14 +307,17 @@
     "submitTo": "Submit to Printer",
     "totalJobs": "{n} total jobs",
     "submitted": "Job submitted to printer",
-    "submitFailed": "Failed to submit job to printer"
+    "submitFailed": "Failed to submit job to printer",
+    "plates": "{n} Plates"
   },
   "jobsMenu": {
     "tooltip": "Active Jobs ({n})",
     "title": "Active Print Jobs",
     "search": "Search",
     "searchPlaceholder": "Search by filename or printer name...",
-    "none": "No active prints"
+    "none": "No active prints",
+    "elapsed": "Elapsed",
+    "remaining": "Remaining"
   },
   "actions": {
     "joinDiscord": "Join our Discord",
@@ -588,7 +591,9 @@
     "printerFiles": "Printer Files",
     "all": "All Cameras",
     "unassigned": "Unassigned Cameras",
-    "confirmDelete": "Are you sure you want to delete {name}?"
+    "confirmDelete": "Are you sure you want to delete {name}?",
+    "count": "{n} cameras",
+    "unavailableCount": "{n} unavailable"
   },
   "cameraDialog": {
     "updateTitle": "Update Camera Stream",
@@ -844,7 +849,10 @@
     "reAnalyzeHint": "Trigger re-analysis of this print job to extract updated metadata from the file",
     "deleteHint": "Permanently delete this print job",
     "loadFailedTitle": "Failed to Load Job",
-    "loadFailed": "Could not load job details"
+    "loadFailed": "Could not load job details",
+    "plate": "Plate {n}",
+    "objectCount": "{n} objects",
+    "failedAt": "Failed at"
   },
   "setup": {
     "stepIntro": "Introduction",
@@ -1114,7 +1122,8 @@
     "filter": "Filter...",
     "autoScroll": "Auto-scroll",
     "waiting": "Waiting for messages...",
-    "clickStart": "Click Start to begin capturing"
+    "clickStart": "Click Start to begin capturing",
+    "messages": "{n} messages"
   },
   "help": {
     "button": "help",

@@ -35,7 +35,7 @@
 
         <v-chip small outlined>
           {{ debugStore.filteredMessages.length }} /
-          {{ debugStore.messageCount }} messages
+          {{ t('debugSocket.messages', { n: debugStore.messageCount }) }}
         </v-chip>
 
         <v-text-field

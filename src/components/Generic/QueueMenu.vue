@@ -16,7 +16,7 @@
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>queue</v-icon>
-              <span class="d-none d-lg-inline ml-2">Queue ({{ queueCount }})</span>
+              <span class="d-none d-lg-inline ml-2">{{ t('queueMenu.tooltip', { n: queueCount }) }}</span>
               <v-badge
                 v-if="queueCount > 0"
                 :content="queueCount"
@@ -34,7 +34,7 @@
           <v-icon class="mr-2">queue</v-icon>
           {{ t('queueMenu.title') }}
           <v-spacer />
-          <v-chip size="small" color="primary">{{ totalPlates }} Plates</v-chip>
+          <v-chip size="small" color="primary">{{ t('queueMenu.plates', { n: totalPlates }) }}</v-chip>
         </v-card-title>
 
         <v-divider />

@@ -307,14 +307,17 @@
     "submitTo": "Enviar a la impresora",
     "totalJobs": "{n} trabajos en total",
     "submitted": "Trabajo enviado a la impresora",
-    "submitFailed": "No se pudo enviar el trabajo a la impresora"
+    "submitFailed": "No se pudo enviar el trabajo a la impresora",
+    "plates": "{n} bandejas"
   },
   "jobsMenu": {
     "tooltip": "Trabajos activos ({n})",
     "title": "Impresiones en curso",
     "search": "Buscar",
     "searchPlaceholder": "Buscar por archivo o impresora...",
-    "none": "No hay impresiones en curso"
+    "none": "No hay impresiones en curso",
+    "elapsed": "Transcurrido",
+    "remaining": "Restante"
   },
   "actions": {
     "joinDiscord": "Únete a nuestro Discord",
@@ -588,7 +591,9 @@
     "printerFiles": "Archivos de la impresora",
     "all": "Todas las cámaras",
     "unassigned": "Cámaras sin impresora",
-    "confirmDelete": "¿Seguro que quieres borrar {name}?"
+    "confirmDelete": "¿Seguro que quieres borrar {name}?",
+    "count": "{n} cámaras",
+    "unavailableCount": "{n} sin conexión"
   },
   "cameraDialog": {
     "updateTitle": "Editar cámara",
@@ -844,7 +849,10 @@
     "reAnalyzeHint": "Vuelve a analizar el archivo para actualizar los metadatos del trabajo",
     "deleteHint": "Borra este trabajo para siempre",
     "loadFailedTitle": "No se pudo cargar el trabajo",
-    "loadFailed": "No se pudieron cargar los detalles del trabajo"
+    "loadFailed": "No se pudieron cargar los detalles del trabajo",
+    "plate": "Bandeja {n}",
+    "objectCount": "{n} objetos",
+    "failedAt": "Falló el"
   },
   "setup": {
     "stepIntro": "Introducción",
@@ -1114,7 +1122,8 @@
     "filter": "Filtrar...",
     "autoScroll": "Desplazamiento automático",
     "waiting": "Esperando mensajes...",
-    "clickStart": "Haz clic en Iniciar para empezar a capturar"
+    "clickStart": "Haz clic en Iniciar para empezar a capturar",
+    "messages": "{n} mensajes"
   },
   "help": {
     "button": "ayuda",

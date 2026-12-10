@@ -106,7 +106,7 @@
               start
               size="small"
             >videocam</v-icon>
-            {{ filteredCameras.length }} cameras
+            {{ t('cameras.count', { n: filteredCameras.length }) }}
           </v-chip>
           <v-chip
             v-if="unavailableCount > 0"
@@ -116,7 +116,7 @@
               start
               size="small"
             >error_outline</v-icon>
-            {{ unavailableCount }} unavailable
+            {{ t('cameras.unavailableCount', { n: unavailableCount }) }}
           </v-chip>
         </v-col>
       </v-row>

@@ -15,7 +15,7 @@
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>work</v-icon>
-              <span class="d-none d-lg-inline ml-2">Active Jobs ({{ activePrintCount }})</span>
+              <span class="d-none d-lg-inline ml-2">{{ t('jobsMenu.tooltip', { n: activePrintCount }) }}</span>
               <v-badge
                 v-if="activePrintCount > 0"
                 :content="activePrintCount"
@@ -93,9 +93,9 @@
             </v-list-item-title>
 
             <v-list-item-subtitle>
-              Elapsed: {{ formatDuration(job?.progress.printTime ?? 0) }} /
-              Remaining: {{ formatDuration(job?.progress.printTimeLeft ?? 0) }} <br/>
-              Printer: {{ printer.name }}
+              {{ t('jobsMenu.elapsed') }}: {{ formatDuration(job?.progress.printTime ?? 0) }} /
+              {{ t('jobsMenu.remaining') }}: {{ formatDuration(job?.progress.printTimeLeft ?? 0) }} <br/>
+              {{ t('printerControl.printer') }}: {{ printer.name }}
             </v-list-item-subtitle>
           </v-list-item>
         </v-list>
