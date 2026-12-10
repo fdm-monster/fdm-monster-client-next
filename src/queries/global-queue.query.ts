@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { PrintQueueService, GlobalQueueResponse } from "@/backend/print-queue.service";
 import { uniqueFilamentTypes } from "@/utils/filament.util";
+import type { ThumbnailInfo } from "@/backend/file-storage.service";
 
 export const globalQueueQueryKey = "global-queue";
 
@@ -9,6 +10,8 @@ interface PlateView {
   fileName: string;
   filamentColors: string[];
   filamentTypes: string[];
+  fileStorageId: string | null;
+  thumbnails: ThumbnailInfo[];
   estimatedTimeSeconds?: number;
   filamentGrams?: number;
   skuCount: number;
@@ -37,6 +40,8 @@ export function transformToPlateView(response: GlobalQueueResponse): GlobalQueue
         fileName: item.fileName,
         filamentColors: [],
         filamentTypes: [],
+        fileStorageId: null,
+        thumbnails: [],
         skuCount: 1,
         totalQueued: 0,
         printers: [],
@@ -46,6 +51,10 @@ export function transformToPlateView(response: GlobalQueueResponse): GlobalQueue
     const plate = plateMap.get(item.fileName)!;
     if (!plate.filamentColors.length && item.filamentColors?.length) {
       plate.filamentColors = item.filamentColors;
+    }
+    if (!plate.fileStorageId && item.fileStorageId) {
+      plate.fileStorageId = item.fileStorageId;
+      plate.thumbnails = item.thumbnails ?? [];
     }
     if (!plate.filamentTypes.length) {
       plate.filamentTypes = uniqueFilamentTypes(item.filamentType);

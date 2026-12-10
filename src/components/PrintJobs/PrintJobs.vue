@@ -238,9 +238,12 @@
           :no-data-text="activeTab === 'jobs' ? 'No print jobs found' : 'No jobs in queue'"
           @update:options="handleUpdateOptions"
         >
-          <!-- Thumbnail Column (Jobs only) -->
-          <template v-if="activeTab === 'jobs'" #item.thumbnail="{ item }">
-            <FileThumbnailCell :file-storage-id="item.fileStorageId" :thumbnails="item.thumbnails || []"/>
+          <!-- Thumbnail Column -->
+          <template #item.thumbnail="{ item }">
+            <FileThumbnailCell
+              :file-storage-id="item.fileStorageId ?? item.matchedFileStorageId ?? null"
+              :thumbnails="item.thumbnails || []"
+            />
           </template>
 
           <!-- Queue Position Column (Queue only) -->
@@ -1155,6 +1158,7 @@ const filteredPrintJobs = computed(() => {
 const computedHeaders = computed(() => {
   if (activeTab.value === 'queue') {
     return [
+      { title: '', key: 'thumbnail', sortable: false, width: '80px' },
       { title: 'Position', key: 'queuePosition', sortable: false },
       { title: 'Printer', key: 'printerName', sortable: false },
       { title: 'File Name', key: 'fileName', sortable: false },

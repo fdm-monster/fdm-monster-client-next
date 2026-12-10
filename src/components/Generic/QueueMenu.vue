@@ -65,9 +65,14 @@
             lines="two"
           >
             <template #prepend>
-              <v-avatar color="primary" size="48">
-                <strong>{{ plate.totalQueued }}x</strong>
-              </v-avatar>
+              <v-badge
+                :content="`${plate.totalQueued}x`"
+                color="primary"
+                location="bottom end"
+                class="mr-4"
+              >
+                <FileThumbnailCell :file-storage-id="plate.fileStorageId" :thumbnails="plate.thumbnails" />
+              </v-badge>
             </template>
 
             <v-list-item-title>
@@ -162,6 +167,7 @@ import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatDuration } from '@/utils/date-time.utils'
 import { RouteNames } from '@/router/route-names'
 import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
+import FileThumbnailCell from '@/components/Files/FileThumbnailCell.vue'
 
 const menu = ref(false)
 const snackbar = useSnackbar()

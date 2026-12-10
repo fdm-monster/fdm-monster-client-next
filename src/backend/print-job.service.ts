@@ -81,6 +81,8 @@ export interface PrintJobDto {
   statistics: PrintStatistics | null
   thumbnails: ThumbnailInfo[]
   filamentColors?: string[] | null
+  // Stored file with the same name, for jobs that were not started from File Storage
+  matchedFileStorageId?: string | null
 }
 
 export interface PrintJobSearchParams {

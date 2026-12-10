@@ -19,6 +19,8 @@ const item = (
   createdAt: new Date(),
   filamentColors,
   filamentType: filamentColors?.length ? 'PLA;PLA;PETG' : null,
+  fileStorageId: filamentColors?.length ? 'file-a' : null,
+  thumbnails: filamentColors?.length ? [{ index: 0, width: 16, height: 16, format: 'png', size: 10 }] : [],
   estimatedTimeSeconds,
   filamentGrams
 })
@@ -45,10 +47,13 @@ describe('transformToPlateView', () => {
       totalQueued: 2,
       filamentColors: ['#FF0000', '#00FF00'],
       filamentTypes: ['PLA', 'PETG'],
+      fileStorageId: 'file-a',
       estimatedTimeSeconds: 4320,
       filamentGrams: 18.89
     })
     expect(view.plates[1]).toMatchObject({ fileName: 'b.gcode', totalQueued: 1, filamentColors: [], filamentTypes: [] })
+    expect(view.plates[0].thumbnails).toHaveLength(1)
+    expect(view.plates[1].fileStorageId).toBeNull()
     expect(view.plates[1].estimatedTimeSeconds).toBeUndefined()
     expect(view.plates[1].filamentGrams).toBeUndefined()
   })
