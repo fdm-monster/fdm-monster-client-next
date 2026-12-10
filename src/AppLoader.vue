@@ -28,6 +28,7 @@ import { useEventBus } from '@vueuse/core'
 import { useRouter } from 'vue-router'
 import { AxiosError } from 'axios'
 import { useTheme } from 'vuetify'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from './store/auth.store'
 import { useOverlayStore } from './store/overlay.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
@@ -60,6 +61,7 @@ const socketIoClient: SocketIoService = new SocketIoService();
 const initialRoute = ref('')
 
 const theme = useTheme()
+const { t, tm, rt } = useI18n()
 const scrimColor = computed(() => theme.current.value.colors.background)
 const RETRY_DELAY_MS = 5000 // 5 seconds between retries
 let retryIntervalId: NodeJS.Timeout | null = null
@@ -127,8 +129,8 @@ async function loadAppWithAuthenticationReady() {
   } catch (e) {
     console.log('Error when loading settings.', e)
     snackbar.openErrorMessage({
-      title: 'Error',
-      subtitle: 'Error when loading settings, features and/or profile.'
+      title: t('appLoader.loadErrorTitle'),
+      subtitle: t('appLoader.loadErrorSubtitle')
     })
     captureException(e)
   }
@@ -148,7 +150,7 @@ const authPermissionDeniedKey = useEventBus<PermissionDeniedEvent>(
 )
 authPermissionDeniedKey.on(async (event) => {
   console.log('[AppLoader] Permission denied, going to permission denied page')
-  setOverlay(true, 'Permission denied')
+  setOverlay(true, t('appLoader.permissionDenied'))
   await router.push({
     name: RouteNames.PermissionDenied,
     query: {
@@ -168,7 +170,7 @@ authFailKey.on(async (event: any) => {
   console.debug(
     `[AppLoader] Event received: 'auth:failure', going back to login, context: ${ event }`
   )
-  setOverlay(true, 'Authentication failed, going back to login')
+  setOverlay(true, t('appLoader.authenticationFailed'))
 
   if (router.currentRoute.value.name !== RouteNames.Login) {
     const redirectPath = initialRoute.value && initialRoute.value !== '/'
@@ -187,7 +189,7 @@ authFailKey.on(async (event: any) => {
 const loginEventKey = useEventBus('auth:login')
 loginEventKey.on(async () => {
   console.debug("[AppLoader] Event received: 'auth:login', loading app")
-  setOverlay(true, 'Loading app')
+  setOverlay(true, t('appLoader.loadingApp'))
   await loadAppWithAuthenticationReady()
 })
 
@@ -199,13 +201,8 @@ accountNotVerifiedEventKey.on(async () => {
   console.debug(
     `[AppLoader] Event received: 'auth:${ AUTH_ERROR_REASON.AccountNotVerified }', going to login`
   )
-  snackbar.error(
-    'Account not verified, please ask an administrator to verify your account.'
-  )
-  setOverlay(
-    true,
-    'Account not verified, please ask an administrator to verify your account.'
-  )
+  snackbar.error(t('appLoader.accountNotVerified'))
+  setOverlay(true, t('appLoader.accountNotVerified'))
   if (router.currentRoute.value.name !== RouteNames.Login) {
     const redirectPath = initialRoute.value && initialRoute.value !== '/'
       ? initialRoute.value
@@ -226,8 +223,8 @@ passwordChangeRequiredEventKey.on(async () => {
   console.debug(
     `[AppLoader] Event received: 'auth:${ AUTH_ERROR_REASON.PasswordChangeRequired }', going to login`
   )
-  snackbar.error('Password change required, please change your password.')
-  setOverlay(true, 'Password change required, please change your password.')
+  snackbar.error(t('appLoader.passwordChangeRequired'))
+  setOverlay(true, t('appLoader.passwordChangeRequired'))
   if (router.currentRoute.value.name !== RouteNames.Login) {
     const redirectPath = initialRoute.value && initialRoute.value !== '/'
       ? initialRoute.value
@@ -276,21 +273,7 @@ onUnmounted(() => {
 
 async function loadApp() {
   appLoaderStore.setLoading(true)
-  const loadingMessages = [
-    'Loading FDM Monster',
-    'Loading it all',
-    'Loading features',
-    'Loading what needs to be loaded',
-    'Farming potatoes',
-    'Wiping the floor',
-    'Cleaning cobwebs',
-    'Loading filament.dll',
-    'Loading 3D_printer.exe',
-    'Loading spools',
-    'Forking PrusaSlicer',
-    'Filling progress bar',
-    'Eating printed spaghetti'
-  ]
+  const loadingMessages = (tm('appLoader.loadingMessages') as unknown[]).map((m) => rt(m as any))
 
   const message =
     loadingMessages[Math.floor(Math.random() * loadingMessages.length)]
@@ -335,7 +318,7 @@ async function loadApp() {
   }
 
   // What if refreshToken is not present or not valid?
-  setOverlay(true, 'Refreshing login')
+  setOverlay(true, t('appLoader.refreshingLogin'))
   console.debug('[AppLoader] Verifying or refreshing login once')
   try {
     const { success, handled } =
@@ -347,7 +330,7 @@ async function loadApp() {
 
     if (!success) {
       console.debug('[AppLoader] No success refreshing')
-      setOverlay(true, 'Login expired, going back to login')
+      setOverlay(true, t('appLoader.loginExpired'))
 
       if (router.currentRoute.value.name !== RouteNames.Login) {
         const redirectPath = initialRoute.value && initialRoute.value !== '/'

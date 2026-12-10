@@ -1,10 +1,10 @@
 <template>
   <v-card>
     <v-card-text>
-      <SettingSection title="Remote Sentry diagnostic reports">
+      <SettingSection :title="t('diagnostics.sentryTitle')">
         <v-checkbox
           v-model="sentryDiagnosticsEnabled"
-          label="Enable remote Sentry diagnostic reports"
+          :label="t('diagnostics.sentryEnable')"
           @change="saveSentryDiagnosticsSettings"
         />
         <v-btn
@@ -12,7 +12,7 @@
           @click="sendTestSentryException()"
         >
           <v-icon class="pr-2">bug_report</v-icon>
-          Test Error
+          {{ t('diagnostics.testError') }}
         </v-btn>
       </SettingSection>
 
@@ -20,7 +20,7 @@
 
       <SettingSection
         :usecols="false"
-        title="Download a .zip file containing all logs from the server"
+        :title="t('diagnostics.downloadTitle')"
       >
         <v-row>
           <v-col cols="3">
@@ -29,7 +29,7 @@
               @click="downloadLogDump()"
             >
               <v-icon>download</v-icon>
-              Download Log Files (.zip)
+              {{ t('diagnostics.download') }}
             </v-btn>
           </v-col>
         </v-row>
@@ -37,13 +37,13 @@
 
       <v-divider />
 
-      <SettingSection title="Clear log files">
+      <SettingSection :title="t('diagnostics.clearTitle')">
         <v-btn
           color="default"
           @click="clearOldLogFiles()"
         >
           <v-icon>download</v-icon>
-          Clear log files older than a week
+          {{ t('diagnostics.clear') }}
         </v-btn>
       </SettingSection>
     </v-card-text>
@@ -51,6 +51,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { useSettingsStore } from '@/store/settings.store'
 import { SettingsService } from '@/backend'
@@ -59,6 +60,8 @@ import { ServerPrivateService } from '@/backend/server-private.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { captureException } from '@sentry/vue'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const snackBar = useSnackbar()
 const settingsStore = useSettingsStore()
@@ -85,8 +88,8 @@ async function sendTestSentryException() {
   } catch (e) {
     captureException(e)
     snackBar.openInfoMessage({
-      title: 'Test report was sent',
-      subtitle: `Content: ${text}`
+      title: t('diagnostics.testSent'),
+      subtitle: t('diagnostics.testContent', { text })
     })
   }
 }
@@ -98,8 +101,8 @@ async function downloadLogDump() {
 async function clearOldLogFiles() {
   await ServerPrivateService.clearLogFilesOlderThanWeek()
   snackBar.openInfoMessage({
-    title: 'Action success',
-    subtitle: 'Log files older than a week have been deleted'
+    title: t('diagnostics.done'),
+    subtitle: t('diagnostics.cleared')
   })
 }
 </script>

@@ -7,7 +7,7 @@
     <v-card v-if="file">
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">add_to_queue</v-icon>
-        Queue File to Printers
+        {{ t('files.queue.title') }}
         <v-spacer />
         <v-btn
           icon="close"
@@ -18,7 +18,7 @@
 
       <v-card-text>
         <div class="mb-4">
-          <strong>File:</strong>
+          <strong>{{ t('files.queue.file') }}:</strong>
           {{ file.metadata?._originalFileName || file.fileName }}
         </div>
 
@@ -27,7 +27,7 @@
           variant="tonal"
           class="mb-4"
         >
-          Select one or more printers to queue this file to
+          {{ t('files.queue.selectHint') }}
         </v-alert>
 
         <v-list>
@@ -56,7 +56,7 @@
           type="warning"
           variant="tonal"
         >
-          No printers available
+          {{ t('files.queue.noPrinters') }}
         </v-alert>
       </v-card-text>
 
@@ -67,7 +67,7 @@
           variant="text"
           @click="$emit('update:modelValue', false)"
         >
-          Cancel
+          {{ t('common.cancel') }}
         </v-btn>
         <v-btn
           color="primary"
@@ -76,7 +76,7 @@
           @click="queueToSelectedPrinters"
           :loading="queuing"
         >
-          Queue to {{ selectedPrinters.length }} Printer(s)
+          {{ t('files.queue.queueTo', selectedPrinters.length) }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -84,6 +84,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed, watch } from 'vue'
 import type { FileMetadata } from '@/backend/file-storage.service'
 import { PrintQueueService } from '@/backend/print-queue.service'
@@ -105,6 +106,7 @@ interface Emits {
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
+const { t } = useI18n()
 const snackbar = useSnackbar()
 const printerStore = usePrinterStore()
 const invalidateGlobalQueue = useInvalidateGlobalQueue()
@@ -159,18 +161,18 @@ const queueToSelectedPrinters = async () => {
     }
 
     if (successCount > 0) {
-      snackbar.info(`Queued file to ${successCount} printer(s)`)
+      snackbar.info(t('files.queue.queued', successCount))
       await invalidateGlobalQueue()
       emit('queued')
     }
     if (failCount > 0) {
-      snackbar.error(`Failed to queue to ${failCount} printer(s)`)
+      snackbar.error(t('files.queue.someFailed', { n: failCount }))
     }
 
     emit('update:modelValue', false)
   } catch (error) {
     console.error('Failed to queue file:', error)
-    snackbar.error('Failed to queue file')
+    snackbar.error(t('files.queue.failed'))
   } finally {
     queuing.value = false
   }

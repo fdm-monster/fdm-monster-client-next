@@ -26,7 +26,7 @@
     <PrinterTagFilter
       v-model="selectedTags"
       :tags="tags"
-      label="Filter by tags"
+      :label="t('grid.filterByTags')"
       class="ml-4"
       style="max-width: 300px"
       @update:model-value="onTagFilterChange"
@@ -35,7 +35,7 @@
     <!-- Printer type filter -->
     <PrinterTypeFilter
       v-model="selectedPrinterTypes"
-      label="Filter by type"
+      :label="t('grid.filterByType')"
       class="ml-2"
       style="max-width: 300px"
       @update:model-value="onPrinterTypeFilterChange"
@@ -51,17 +51,17 @@
     >
       <v-btn
         size="small"
-        title="Position mode - Sort by grid position"
+        :title="t('grid.positionModeHint')"
       >
         <v-icon>grid_on</v-icon>
-        Position
+        {{ t('grid.position') }}
       </v-btn>
       <v-btn
         size="small"
-        title="Name mode - Sort alphabetically. Change direction in grid settings."
+        :title="t('grid.nameModeHint')"
       >
         <v-icon>sort_by_alpha</v-icon>
-        Name
+        {{ t('grid.name') }}
       </v-btn>
     </v-btn-toggle>
 
@@ -76,7 +76,7 @@
       :loading="autoPlacing"
     >
       <v-icon start>grid_on</v-icon>
-      Auto Place
+      {{ t('grid.autoPlace') }}
     </v-btn>
 
     <!-- Unplaced printers menu -->
@@ -90,17 +90,17 @@
           class="ml-2"
         >
           <v-icon start>warning</v-icon>
-          {{ floorStore.floorlessPrinters.length }} Unplaced
+          {{ t('grid.unplaced', { n: floorStore.floorlessPrinters.length }) }}
         </v-btn>
       </template>
       <v-card min-width="300">
         <v-card-title class="text-subtitle-1">
           <v-icon class="mr-2" color="warning">warning</v-icon>
-          Unplaced Printers
+          {{ t('grid.unplacedPrinters') }}
         </v-card-title>
         <v-card-text>
           <div class="text-caption mb-2 text-medium-emphasis">
-            Drag these printers onto the grid or use Auto Place:
+            {{ t('grid.unplacedHint') }}
           </div>
           <div class="d-flex flex-wrap ga-2">
             <v-chip
@@ -134,6 +134,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { useGridStore } from '@/store/grid.store'
 import { useFloorStore } from '@/store/floor.store'
@@ -146,6 +147,8 @@ import GridSettingsMenu from '@/components/PrinterGrid/GridSettingsMenu.vue'
 import { dragAppId, INTENT, PrinterPlace } from '@/shared/drag.constants'
 import { getPrinterTypeName } from '@/shared/printer-types.constants'
 import type { PrinterDto } from '@/models/printers/printer.model'
+
+const { t } = useI18n()
 
 const floorStore = useFloorStore()
 const gridStore = useGridStore()

@@ -18,10 +18,10 @@
         </v-avatar>
         <div>
           <div class="text-h6 font-weight-bold">
-            {{ isUpdating ? 'Update Camera Stream' : 'Add New Camera Stream' }}
+            {{ isUpdating ? t('cameraDialog.updateTitle') : t('cameraDialog.addTitle') }}
           </div>
           <div class="text-caption text-medium-emphasis">
-            {{ isUpdating ? 'Modify camera stream settings' : 'Connect a new camera to your printer farm' }}
+            {{ isUpdating ? t('cameraDialog.updateSubtitle') : t('cameraDialog.addSubtitle') }}
           </div>
         </div>
       </v-card-title>
@@ -31,28 +31,28 @@
           <!-- Camera Name -->
           <v-text-field
             v-model="cameraStream.name"
-            label="Camera Name"
-            placeholder="e.g., Front Camera, Ender 3 Cam"
+            :label="t('cameraDialog.name')"
+            :placeholder="t('cameraDialog.namePlaceholder')"
             prepend-inner-icon="label"
             variant="outlined"
             density="comfortable"
             :rules="[rules.required]"
             class="mb-2"
-            hint="Give your camera a descriptive name"
+            :hint="t('cameraDialog.nameHint')"
             persistent-hint
           />
 
           <!-- Stream URL -->
           <v-text-field
             v-model="cameraStream.streamURL"
-            label="Stream URL (MJPEG)"
+            :label="t('cameraDialog.url')"
             placeholder="http://192.168.1.100:8080/webcam/?action=stream"
             prepend-inner-icon="link"
             variant="outlined"
             density="comfortable"
             :rules="[rules.required, rules.url]"
             class="mb-2"
-            hint="MJPEG stream URL from OctoPrint, Klipper, or IP camera"
+            :hint="t('cameraDialog.urlHint')"
             persistent-hint
           />
 
@@ -60,14 +60,14 @@
           <v-select
             v-model="cameraStream.printerId"
             :items="printerOptions"
-            label="Associate with Printer (Optional)"
-            placeholder="Select a printer"
+            :label="t('cameraDialog.printer')"
+            :placeholder="t('cameraDialog.selectPrinter')"
             prepend-inner-icon="print"
             variant="outlined"
             density="comfortable"
             clearable
             class="mb-2"
-            hint="Link this camera to a specific printer"
+            :hint="t('cameraDialog.printerHint')"
             persistent-hint
           />
 
@@ -75,19 +75,19 @@
           <v-divider class="my-4" />
           <div class="text-subtitle-2 font-weight-bold mb-3">
             <v-icon start size="small">tune</v-icon>
-            Camera Settings
+            {{ t('cameraDialog.settings') }}
           </div>
 
           <!-- Aspect Ratio -->
           <v-select
             v-model="cameraStream.aspectRatio"
             :items="aspectRatioOptions"
-            label="Aspect Ratio"
+            :label="t('cameraDialog.aspectRatio')"
             prepend-inner-icon="aspect_ratio"
             variant="outlined"
             density="comfortable"
             class="mb-2"
-            hint="Camera aspect ratio"
+            :hint="t('cameraDialog.aspectRatioHint')"
             persistent-hint
           />
 
@@ -95,12 +95,12 @@
           <v-select
             v-model="cameraStream.rotationClockwise"
             :items="rotationOptions"
-            label="Rotation (Clockwise)"
+            :label="t('cameraDialog.rotation')"
             prepend-inner-icon="rotate_right"
             variant="outlined"
             density="comfortable"
             class="mb-2"
-            hint="Rotate the camera feed"
+            :hint="t('cameraDialog.rotationHint')"
             persistent-hint
           />
 
@@ -108,13 +108,13 @@
           <div class="d-flex gap-4 mb-2">
             <v-checkbox
               v-model="cameraStream.flipHorizontal"
-              label="Flip Horizontal"
+              :label="t('cameraDialog.flipHorizontal')"
               density="compact"
               hide-details
             />
             <v-checkbox
               v-model="cameraStream.flipVertical"
-              label="Flip Vertical"
+              :label="t('cameraDialog.flipVertical')"
               density="compact"
               hide-details
             />
@@ -134,7 +134,7 @@
                   size="small"
                   class="mr-2"
                 >preview</v-icon>
-                <span class="text-subtitle-2 font-weight-medium">Stream Preview</span>
+                <span class="text-subtitle-2 font-weight-medium">{{ t('cameraDialog.preview') }}</span>
               </div>
               <v-btn
                 size="small"
@@ -143,13 +143,13 @@
                 @click="retryLoadImage"
               >
                 <v-icon start>refresh</v-icon>
-                Reconnect
+                {{ t('cameraDialog.reconnect') }}
               </v-btn>
             </div>
             <v-card-text class="pa-0">
               <div class="camera-preview-container">
                 <img
-                  alt="Camera stream"
+                  :alt="t('cameras.stream')"
                   v-show="!imageError && !imageLoading"
                   :key="imageRetryKey"
                   :src="cameraStream.streamURL"
@@ -167,7 +167,7 @@
                     color="primary"
                     size="64"
                   />
-                  <div class="text-body-2 mt-4">Connecting to camera...</div>
+                  <div class="text-body-2 mt-4">{{ t('cameraDialog.connecting') }}</div>
                 </div>
                 <div
                   v-if="imageError"
@@ -177,8 +177,8 @@
                     size="64"
                     color="error"
                   >error_outline</v-icon>
-                  <div class="text-body-2 font-weight-bold mt-2">Unable to load camera stream</div>
-                  <div class="text-caption text-medium-emphasis mt-1">Check the URL and try again</div>
+                  <div class="text-body-2 font-weight-bold mt-2">{{ t('cameraDialog.loadFailed') }}</div>
+                  <div class="text-caption text-medium-emphasis mt-1">{{ t('cameraDialog.checkUrl') }}</div>
                 </div>
               </div>
             </v-card-text>
@@ -192,10 +192,10 @@
             class="mt-4"
           >
             <div class="text-caption">
-              <strong>Tip:</strong> Most 3D printer cameras use MJPEG streams. Common URLs:
+              <strong>{{ t('cameraDialog.tip') }}:</strong> {{ t('cameraDialog.tipText') }}
               <ul class="mt-2 ml-4">
                 <li><code>http://[ip]:8080/webcam/?action=stream</code> (OctoPrint/Klipper)</li>
-                <li><code>http://[ip]/mjpeg_stream</code> (IP cameras)</li>
+                <li><code>http://[ip]/mjpeg_stream</code> ({{ t('cameraDialog.ipCameras') }})</li>
               </ul>
             </div>
           </v-alert>
@@ -210,7 +210,7 @@
           variant="text"
           @click="close"
         >
-          Cancel
+          {{ t('common.cancel') }}
         </v-btn>
         <v-btn
           color="primary"
@@ -220,7 +220,7 @@
           @click="isUpdating ? updateCamera() : createCamera()"
         >
           <v-icon start>{{ isUpdating ? 'save' : 'add' }}</v-icon>
-          {{ isUpdating ? 'Update Camera' : 'Add Camera' }}
+          {{ isUpdating ? t('cameraDialog.updateButton') : t('cameraDialog.addButton') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -228,6 +228,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
@@ -238,6 +239,8 @@ import {
 import { CameraStreamService } from '@/backend/camera-stream.service'
 import { useQueryClient } from '@tanstack/vue-query'
 import { usePrinterStore } from '@/store/printer.store'
+
+const { t } = useI18n()
 
 const queryClient = useQueryClient()
 const dialog = useDialog(DialogName.AddOrUpdateCameraDialog)
@@ -260,31 +263,31 @@ const cameraStream = ref<CameraStream>({
 })
 
 // Aspect ratio options
-const aspectRatioOptions = [
-  { title: '16:9 (Widescreen)', value: '16:9' },
-  { title: '4:3 (Standard)', value: '4:3' },
-  { title: '1:1 (Square)', value: '1:1' },
-  { title: '21:9 (Ultrawide)', value: '21:9' }
-]
+const aspectRatioOptions = computed(() => [
+  { title: t('cameraDialog.ratio169'), value: '16:9' },
+  { title: t('cameraDialog.ratio43'), value: '4:3' },
+  { title: t('cameraDialog.ratio11'), value: '1:1' },
+  { title: t('cameraDialog.ratio219'), value: '21:9' }
+])
 
 // Rotation options
-const rotationOptions = [
-  { title: 'None (0°)', value: 0 },
-  { title: '90° Clockwise', value: 90 },
-  { title: '180° Clockwise', value: 180 },
-  { title: '270° Clockwise', value: 270 }
-]
+const rotationOptions = computed(() => [
+  { title: t('cameraDialog.rotationNone'), value: 0 },
+  { title: t('cameraDialog.rotationDegrees', { n: 90 }), value: 90 },
+  { title: t('cameraDialog.rotationDegrees', { n: 180 }), value: 180 },
+  { title: t('cameraDialog.rotationDegrees', { n: 270 }), value: 270 }
+])
 
 // Validation rules
 const rules = {
-  required: (v: string) => !!v || 'This field is required',
+  required: (v: string) => !!v || t('common.required'),
   url: (v: string) => {
     if (!v) return true
     try {
       new URL(v)
       return true
     } catch {
-      return 'Please enter a valid URL'
+      return t('cameraDialog.invalidUrl')
     }
   }
 }

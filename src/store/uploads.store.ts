@@ -1,3 +1,4 @@
+import { i18n } from '@/plugins/i18n'
 import { defineStore } from 'pinia'
 import {
   FailedQueuedUpload,
@@ -59,13 +60,13 @@ export const useUploadsStore = defineStore('Uploads', {
           };
           this.failedUploads.push(failedUpload)
           snackbar.openErrorMessage({
-            title: 'Upload failure',
+            title: i18n.global.t('uploads.failed'),
             subtitle: `File ${file.name}Upload failed for  to printer ${printer.name}`
           })
         } else {
           snackbar.openErrorMessage({
-            title: 'Upload failure',
-            subtitle: 'Unknown upload error occurred'
+            title: i18n.global.t('uploads.failed'),
+            subtitle: i18n.global.t('uploads.unknownError')
           })
         }
       }

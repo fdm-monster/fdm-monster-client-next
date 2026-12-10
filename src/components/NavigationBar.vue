@@ -32,24 +32,28 @@
             router-link
           />
         </template>
-        <span>{{ title }}</span>
+        <span>{{ t(title) }}</span>
       </v-tooltip>
     </v-list>
   </v-navigation-drawer>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import imgLogo from '@/assets/logo.png'
 
+const { t } = useI18n()
+
+// [icon, translation key, path]
 const items = [
-  ['dashboard', 'Dashboard', '/dashboard'],
-  ['view_module', 'Printer Grid', '/printer-grid'],
-  ['mdi:mdi-printer', 'Printers', '/printer-list'],
-  ['mdi:mdi-camera', 'Cameras', '/cameras'],
-  ['mdi:mdi-history', 'Print Jobs', '/jobs'],
-  ['mdi:mdi-folder', 'Files', '/files'],
-  ['mdi:mdi-bug', 'Maintenance', '/maintenance-logs'],
-  ['mdi:mdi-cog', 'Settings', '/settings']
+  ['dashboard', 'nav.dashboard', '/dashboard'],
+  ['view_module', 'nav.printerGrid', '/printer-grid'],
+  ['mdi:mdi-printer', 'nav.printers', '/printer-list'],
+  ['mdi:mdi-camera', 'nav.cameras', '/cameras'],
+  ['mdi:mdi-history', 'nav.printJobs', '/jobs'],
+  ['mdi:mdi-folder', 'nav.files', '/files'],
+  ['mdi:mdi-bug', 'nav.maintenance', '/maintenance-logs'],
+  ['mdi:mdi-cog', 'nav.settings', '/settings']
 ]
 </script>
 

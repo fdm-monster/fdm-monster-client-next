@@ -48,6 +48,7 @@ declare module 'vue' {
     HelpOverlay: typeof import('./components/HelpOverlay/HelpOverlay.vue')['default']
     HomeToolbar: typeof import('./components/PrinterGrid/HomeToolbar.vue')['default']
     JsonViewerDialog: typeof import('./components/Generic/Dialogs/JsonViewerDialog.vue')['default']
+    LanguageList: typeof import('./components/Generic/LanguageList.vue')['default']
     LoginForm: typeof import('./components/Login/LoginForm.vue')['default']
     LoginView: typeof import('./components/Login/LoginView.vue')['default']
     Logo: typeof import('./components/Login/Logo.vue')['default']

@@ -14,6 +14,10 @@ import { getDropPrinterPositionDirective } from './directives/printer-drop-posit
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import { createPinia } from "pinia";
 import { vuetify } from "@/plugins/vuetify";
+import { i18n } from "@/plugins/i18n";
+import { initLanguage } from "@/shared/language";
+
+const { t } = i18n.global
 
 const app = createApp(App)
 
@@ -51,31 +55,31 @@ app.config.errorHandler = (err: unknown) => {
     )
 
     // Check for common HTTP status codes and provide better messages
-    let title = 'An error occurred'
+    let title = t('errors.generic')
     let subtitle = err.message
     const status = err.response?.status
 
     if (status === 500) {
-      title = 'Server Error'
-      subtitle = 'The server encountered an unexpected error. Please try again later.'
+      title = t('errors.serverError')
+      subtitle = t('errors.serverErrorUnexpected')
     } else if (status === 404) {
-      title = 'Resource Not Found'
-      subtitle = 'The requested resource could not be found.'
+      title = t('errors.notFound')
+      subtitle = t('errors.notFoundSubtitle')
     } else if (status === 403) {
-      title = 'Access Denied'
-      subtitle = 'You do not have permission to access this resource.'
+      title = t('errors.accessDenied')
+      subtitle = t('errors.accessDeniedSubtitle')
     } else if (status === 401) {
-      title = 'Authentication Required'
-      subtitle = 'Please log in to continue.'
+      title = t('errors.authenticationRequired')
+      subtitle = t('errors.authenticationRequiredSubtitle')
     } else if (status && status >= 400 && status < 500) {
-      title = 'Request Error'
-      subtitle = 'There was a problem with your request. Please check and try again.'
+      title = t('errors.requestError')
+      subtitle = t('errors.requestErrorSubtitle')
     } else if (status && status >= 500) {
-      title = 'Server Error'
-      subtitle = 'The server is experiencing difficulties. Please try again later.'
+      title = t('errors.serverError')
+      subtitle = t('errors.serverErrorDifficulties')
     } else if (err.code === 'NETWORK_ERROR' || err.code === 'ECONNREFUSED') {
-      title = 'Connection Error'
-      subtitle = 'Unable to connect to the server. Please check your connection.'
+      title = t('errors.connectionError')
+      subtitle = t('errors.connectionErrorSubtitle')
     }
 
     useSnackbar().openErrorMessage({
@@ -89,15 +93,15 @@ app.config.errorHandler = (err: unknown) => {
       `An error was caught [${ err.name }]:\n ${ err.message }\n ${ err.stack }`
     )
     useSnackbar().openErrorMessage({
-      title: 'An error occurred',
+      title: t('errors.generic'),
       subtitle: err.message,
       timeout: 5000
     })
   } else {
     console.error('Unknown error caught:', err)
     useSnackbar().openErrorMessage({
-      title: 'An error occurred',
-      subtitle: 'An unexpected error occurred',
+      title: t('errors.generic'),
+      subtitle: t('errors.unexpected'),
       timeout: 5000
     })
   }
@@ -113,6 +117,11 @@ pinia.use(createSentryPiniaPlugin());
 app.use(pinia)
 
 app.use(VueQueryPlugin)
+app.use(i18n)
 app.use(vuetify)
 app.use(router)
-app.mount('#app')
+
+// Start in this browser's language preference (no English flash); the user profile may change it after login
+initLanguage()
+  .catch((e) => console.error('Failed to load language, using English', e))
+  .finally(() => app.mount('#app'))

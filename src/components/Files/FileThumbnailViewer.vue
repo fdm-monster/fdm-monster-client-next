@@ -3,7 +3,7 @@
     <v-card class="thumbnail-viewer-card">
       <v-card-title class="d-flex align-center bg-primary text-on-primary pa-3">
         <v-icon class="mr-2">image</v-icon>
-        <span class="text-subtitle-1">File Thumbnail</span>
+        <span class="text-subtitle-1">{{ t('files.thumbnail.title') }}</span>
         <v-spacer/>
         <v-chip
           v-if="thumbnails.length > 1"
@@ -26,14 +26,14 @@
 
         <div v-else-if="thumbnails.length === 0" class="thumbnail-empty-container">
           <v-icon size="64" color="grey">image_not_supported</v-icon>
-          <p class="text-body-1 text-medium-emphasis mt-3">No thumbnails available</p>
+          <p class="text-body-1 text-medium-emphasis mt-3">{{ t('files.thumbnail.none') }}</p>
         </div>
 
         <div v-else class="thumbnail-image-container">
           <img
             v-if="currentThumbnailUrl"
             :src="currentThumbnailUrl"
-            :alt="`Thumbnail ${currentIndex + 1}`"
+            :alt="t('files.thumbnail.alt', { n: currentIndex + 1 })"
             class="thumbnail-main-image"
           />
 
@@ -69,15 +69,15 @@
         <div v-if="currentThumbnail" class="thumbnail-info pa-3">
           <v-row dense>
             <v-col cols="auto">
-              <span class="text-caption text-medium-emphasis">Resolution:</span>
+              <span class="text-caption text-medium-emphasis">{{ t('files.thumbnail.resolution') }}:</span>
               <span class="text-body-2 ml-1">{{ currentThumbnail.width }}x{{ currentThumbnail.height }}</span>
             </v-col>
             <v-col cols="auto">
-              <span class="text-caption text-medium-emphasis">Format:</span>
-              <span class="text-body-2 ml-1">{{ currentThumbnail.format?.toUpperCase() || 'Unknown' }}</span>
+              <span class="text-caption text-medium-emphasis">{{ t('files.thumbnail.format') }}:</span>
+              <span class="text-body-2 ml-1">{{ currentThumbnail.format?.toUpperCase() || t('common.unknown') }}</span>
             </v-col>
             <v-col cols="auto">
-              <span class="text-caption text-medium-emphasis">Size:</span>
+              <span class="text-caption text-medium-emphasis">{{ t('files.thumbnail.size') }}:</span>
               <span class="text-body-2 ml-1">{{ formatFileSize(currentThumbnail.size) }}</span>
             </v-col>
           </v-row>
@@ -96,7 +96,7 @@
           >
             <v-img
               :src="getThumbnailUrl(thumb.index)"
-              :alt="`Thumbnail ${index + 1}`"
+              :alt="t('files.thumbnail.alt', { n: index + 1 })"
               width="60"
               height="60"
               cover
@@ -110,6 +110,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import type { ThumbnailInfo } from '@/backend/file-storage.service'
 import { useDialog } from '@/shared/dialog.composable'
@@ -119,6 +120,7 @@ import { useFileStorageThumbnailQuery, fileStorageThumbnailQueryKey } from '@/qu
 import { useQueryClient } from '@tanstack/vue-query'
 import { FileStorageService } from '@/backend/file-storage.service'
 
+const { t } = useI18n()
 const thumbnailViewerDialog = useDialog(DialogName.JobThumbnailViewer)
 const queryClient = useQueryClient()
 

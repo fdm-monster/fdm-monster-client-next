@@ -6,7 +6,7 @@
           <PrinterTagFilter
             v-model="selectedTags"
             :tags="tags"
-            label="Filter by tags"
+            :label="t('grid.filterByTags')"
             style="width: 220px"
           />
           <PrinterTypeFilter
@@ -16,7 +16,7 @@
           <v-text-field
             v-model="search"
             clearable
-            label="Search"
+            :label="t('jobsMenu.search')"
             prepend-inner-icon="search"
             density="compact"
             variant="outlined"
@@ -32,7 +32,7 @@
             prepend-icon="publish"
             @click="openImportOctoFarmPrintersDialog()"
           >
-            Import OctoFarm
+            {{ t('printers.importOctoFarm') }}
           </v-btn>
           <v-btn
             variant="elevated"
@@ -40,14 +40,14 @@
             prepend-icon="add"
             @click="openCreatePrinterDialog()"
           >
-            Create Printer
+            {{ t('printers.create') }}
           </v-btn>
           <v-btn
             variant="elevated"
             prepend-icon="label"
             @click="openManageTagsDialog()"
           >
-            Manage Tags
+            {{ t('printers.manageTags') }}
           </v-btn>
           <v-btn
             variant="elevated"
@@ -55,7 +55,7 @@
             prepend-icon="code"
             @click="openYamlImportExportDialog()"
           >
-            Import/Export Backup
+            {{ t('printers.backup') }}
           </v-btn>
         </div>
       </v-card-title>
@@ -72,10 +72,10 @@
         <template #no-data>
           <div class="mt-4 mb-4">
             <h3 v-if="printers.length === 0">
-              No printer has been created yet. Create one here:
+              {{ t('printers.noneCreated') }}
             </h3>
             <h3 v-else>
-              No printer has been found. Adjust your filters or search criteria.
+              {{ t('printers.noneFound') }}
             </h3>
             <PrinterCreateAction/>
           </div>
@@ -111,7 +111,7 @@
               {{ floorOfPrinter(item.id)?.name }}
             </v-chip>
             <span v-else class="text-caption text-medium-emphasis">
-              No floor
+              {{ t('printers.noFloor') }}
             </span>
 
             <v-menu>
@@ -132,7 +132,7 @@
                   @click="goToPrinterGrid(item.id)"
                 >
                   <v-list-item-title>
-                    {{ floorOfPrinter(item.id) ? 'View Floor Grid' : 'View Printer Grid' }}
+                    {{ floorOfPrinter(item.id) ? t('printers.viewFloorGrid') : t('printers.viewGrid') }}
                   </v-list-item-title>
                 </v-list-item>
                 <v-list-item
@@ -140,13 +140,13 @@
                   prepend-icon="edit"
                   @click="openFloorEditDialog(floorOfPrinter(item.id)?.id)"
                 >
-                  <v-list-item-title>Edit Floor</v-list-item-title>
+                  <v-list-item-title>{{ t('floorDialog.edit') }}</v-list-item-title>
                 </v-list-item>
                 <v-list-item
                   prepend-icon="settings"
                   @click="goToFloorSettings()"
                 >
-                  <v-list-item-title>Floor Settings</v-list-item-title>
+                  <v-list-item-title>{{ t('printers.floorSettings') }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -171,10 +171,10 @@
               size="x-small"
               variant="text"
             >
-              +{{ camerasOfPrinter(item.id).length - 2 }} more
+              {{ t('printers.more', { n: camerasOfPrinter(item.id).length - 2 }) }}
             </v-chip>
             <span v-if="!camerasOfPrinter(item.id).length" class="text-caption text-medium-emphasis">
-              No cameras
+              {{ t('printers.noCameras') }}
             </span>
 
             <v-menu>
@@ -191,7 +191,7 @@
               </template>
 
               <v-list density="compact" min-width="180">
-                <v-list-subheader>Attach Camera</v-list-subheader>
+                <v-list-subheader>{{ t('printers.attachCamera') }}</v-list-subheader>
                 <v-list-item
                   v-for="camera in availableCamerasForPrinter(item.id)"
                   :key="camera.id"
@@ -203,7 +203,7 @@
                   <v-list-item-title>{{ camera.name || camera.streamURL }}</v-list-item-title>
                 </v-list-item>
                 <v-list-item v-if="!availableCamerasForPrinter(item.id).length" disabled>
-                  <v-list-item-title class="text-caption">No available cameras</v-list-item-title>
+                  <v-list-item-title class="text-caption">{{ t('printers.noAvailableCameras') }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -239,7 +239,7 @@
               </template>
 
               <v-list density="compact" min-width="150">
-                <v-list-subheader>Add Tag</v-list-subheader>
+                <v-list-subheader>{{ t('printers.addTag') }}</v-list-subheader>
                 <v-list-item
                   v-for="(tag, index) in nonTagsOfPrinter(item.id)"
                   :key="index"
@@ -258,7 +258,7 @@
                   <v-list-item-title>{{ tag.name }}</v-list-item-title>
                 </v-list-item>
                 <v-list-item v-if="!nonTagsOfPrinter(item.id).length" disabled>
-                  <v-list-item-title class="text-caption">All tags assigned</v-list-item-title>
+                  <v-list-item-title class="text-caption">{{ t('printers.allTagsAssigned') }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -284,10 +284,9 @@
         </template>
         <template #item.socketupdate="{ item }">
           <span v-if="currentEventReceivedAt[item.id]">
-            Updated {{ diffSeconds(currentEventReceivedAt[item.id]) }} seconds
-            ago
+            {{ t('printers.updatedAgo', { n: diffSeconds(currentEventReceivedAt[item.id]) }) }}
           </span>
-          <span v-else> No update received (silence) </span>
+          <span v-else> {{ t('printers.noUpdate') }} </span>
         </template>
         <template #expanded-row="{ item, columns }">
           <td :colspan="columns.length">
@@ -300,6 +299,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { PrintersService } from '@/backend/printers.service'
@@ -331,6 +331,8 @@ import { CameraStreamService } from '@/backend/camera-stream.service'
 import { printerTagsQueryKey } from '@/queries/printer-tags.query'
 import { usePrinterFilters } from '@/shared/printer-filter.composable'
 
+const { t } = useI18n()
+
 const snackbar = useSnackbar()
 const router = useRouter()
 const printerStore = usePrinterStore()
@@ -360,14 +362,14 @@ const expanded = ref<string[]>([])
 const tableHeaders = computed(
   () =>
     [
-      { title: 'Enabled', key: 'enabled' },
-      { title: 'Type', key: 'printerType' },
-      { title: 'Printer Name', align: 'start', sortable: true, key: 'name' },
-      { title: 'Floor', key: 'floor', sortable: false },
-      { title: 'Tags', key: 'group', sortable: true },
-      { title: 'Cameras', key: 'cameras', sortable: false },
-      { title: 'Actions', key: 'actions', sortable: false },
-      { title: 'Socket Update', key: 'socketupdate', sortable: false },
+      { title: t('printers.headers.enabled'), key: 'enabled' },
+      { title: t('printers.headers.type'), key: 'printerType' },
+      { title: t('printers.headers.name'), align: 'start', sortable: true, key: 'name' },
+      { title: t('printers.headers.floor'), key: 'floor', sortable: false },
+      { title: t('printers.headers.tags'), key: 'group', sortable: true },
+      { title: t('printers.headers.cameras'), key: 'cameras', sortable: false },
+      { title: t('printers.headers.actions'), key: 'actions', sortable: false },
+      { title: t('printers.headers.socketUpdate'), key: 'socketupdate', sortable: false },
       { title: '', key: 'data-table-expand' }
     ] as ReadonlyHeaders
 )
@@ -485,23 +487,23 @@ const openCameraEditDialog = (cameraId?: number) => {
 const addPrinterToTag = async (tagId: number, printerId: number) => {
   await PrinterTagService.addPrinterToTag(tagId, printerId)
   await printerTagsQuery.refetch()
-  snackbar.info('Added printer to tag')
+  snackbar.info(t('printers.tagAdded'))
 }
 
 const deletePrinterFromTag = async (tagId: number, printerId: number) => {
   await PrinterTagService.deletePrinterTag(tagId, printerId)
   await printerTagsQuery.refetch()
-  snackbar.info('Removed printer from tag')
+  snackbar.info(t('printers.tagRemoved'))
 }
 
 const removePrinterFromFloor = async (printerId: number) => {
   const floor = floorOfPrinter(printerId)
   if (!floor) {
-    snackbar.error('Printer is not assigned to any floor')
+    snackbar.error(t('printers.notOnFloor'))
     return
   }
 
-  if (!confirm(`Remove printer from floor "${ floor.name }"?`)) {
+  if (!confirm(t('printers.confirmRemoveFromFloor', { floor: floor.name }))) {
     return
   }
 
@@ -509,7 +511,7 @@ const removePrinterFromFloor = async (printerId: number) => {
     floorId: floor.id,
     printerId
   })
-  snackbar.info('Removed printer from floor')
+  snackbar.info(t('printers.removedFromFloor'))
 }
 
 const toggleEnabled = async (printer: PrinterDto) => {
@@ -524,7 +526,7 @@ const toggleEnabled = async (printer: PrinterDto) => {
 const attachCameraToPrinter = async (cameraId: number, printerId: number) => {
   const camera = cameras.value.find(c => c.id === cameraId)
   if (!camera) {
-    snackbar.error('Camera not found')
+    snackbar.error(t('printers.cameraNotFound'))
     return
   }
 
@@ -539,13 +541,13 @@ const attachCameraToPrinter = async (cameraId: number, printerId: number) => {
   })
 
   camera.printerId = printerId
-  snackbar.info('Attached camera to printer')
+  snackbar.info(t('printers.cameraAttached'))
 }
 
 const detachCameraFromPrinter = async (cameraId: number) => {
   const camera = cameras.value.find(c => c.id === cameraId)
   if (!camera) {
-    snackbar.error('Camera not found')
+    snackbar.error(t('printers.cameraNotFound'))
     return
   }
 
@@ -560,7 +562,7 @@ const detachCameraFromPrinter = async (cameraId: number) => {
   })
 
   camera.printerId = undefined
-  snackbar.info('Detached camera from printer')
+  snackbar.info(t('printers.cameraDetached'))
 }
 </script>
 

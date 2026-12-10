@@ -12,13 +12,16 @@
         <v-icon>folder</v-icon>
       </v-btn>
     </template>
-    <template v-slot:default>Open file explorer</template>
+    <template v-slot:default>{{ t('actions.openFileExplorer') }}</template>
   </v-tooltip>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { PrinterDto } from '@/models/printers/printer.model'
 import { useFileExplorer } from '@/shared/file-explorer.composable'
+
+const { t } = useI18n()
 
 interface Props {
   printer: PrinterDto

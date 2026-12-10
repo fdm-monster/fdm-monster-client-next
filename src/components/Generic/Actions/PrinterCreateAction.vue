@@ -5,8 +5,8 @@
     @click.stop="openCreatePrinterDialog()"
   >
     <v-icon size="large" color="primary" class="mb-2">add_circle</v-icon>
-    <div class="text-subtitle-2 mb-2">No printers placed</div>
-    <div class="text-caption text-medium-emphasis">Click here to add your first printer</div>
+    <div class="text-subtitle-2 mb-2">{{ t('actions.noPrintersPlaced') }}</div>
+    <div class="text-caption text-medium-emphasis">{{ t('actions.addFirstPrinter') }}</div>
   </div>
   <v-btn
     v-else
@@ -17,13 +17,16 @@
     @click.capture.stop="openCreatePrinterDialog()"
   >
     <v-icon>add</v-icon>
-    New printer
+    {{ t('actions.newPrinter') }}
   </v-btn>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { DialogName } from '../Dialogs/dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   floorId?: number

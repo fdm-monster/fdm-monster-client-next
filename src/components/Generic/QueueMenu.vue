@@ -7,7 +7,7 @@
       width="600"
     >
       <template #activator="{ props }">
-        <v-tooltip location="bottom" :text="`Queue (${queueCount})`">
+        <v-tooltip location="bottom" :text="t('queueMenu.tooltip', { n: queueCount })">
           <template #activator="{ props: tooltipProps }">
             <v-btn
               :color="queueCount ? 'primary' : ''"
@@ -16,7 +16,7 @@
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>queue</v-icon>
-              <span class="d-none d-lg-inline ml-2">Queue ({{ queueCount }})</span>
+              <span class="d-none d-lg-inline ml-2">{{ t('queueMenu.tooltip', { n: queueCount }) }}</span>
               <v-badge
                 v-if="queueCount > 0"
                 :content="queueCount"
@@ -32,29 +32,29 @@
       <v-card>
         <v-card-title class="d-flex align-center">
           <v-icon class="mr-2">queue</v-icon>
-          Print Queue - Global Plate View
+          {{ t('queueMenu.title') }}
           <v-spacer />
-          <v-chip size="small" color="primary">{{ totalPlates }} Plates</v-chip>
+          <v-chip size="small" color="primary">{{ t('queueMenu.plates', { n: totalPlates }) }}</v-chip>
         </v-card-title>
 
         <v-divider />
 
         <v-card-text v-if="isLoading" class="text-center py-8">
           <v-progress-circular indeterminate color="primary" />
-          <p class="text-body-2 mt-4">Loading queue...</p>
+          <p class="text-body-2 mt-4">{{ t('queueMenu.loading') }}</p>
         </v-card-text>
 
         <v-card-text v-else-if="error" class="text-center py-8">
           <v-icon size="64" color="error" class="mb-4">error</v-icon>
-          <h3 class="text-h6 mb-2">Failed to Load Queue</h3>
+          <h3 class="text-h6 mb-2">{{ t('queueMenu.loadFailed') }}</h3>
           <p class="text-body-2 text-medium-emphasis">{{ error }}</p>
         </v-card-text>
 
         <v-card-text v-else-if="queueCount === 0" class="text-center py-8">
           <v-icon size="64" color="surface-variant" class="mb-4">inbox</v-icon>
-          <h3 class="text-h6 mb-2">Queue is Empty</h3>
+          <h3 class="text-h6 mb-2">{{ t('queueMenu.empty') }}</h3>
           <p class="text-body-2 text-medium-emphasis">
-            No jobs are currently queued for printing.
+            {{ t('queueMenu.emptyHint') }}
           </p>
         </v-card-text>
 
@@ -75,10 +75,10 @@
             </v-list-item-title>
 
             <v-list-item-subtitle>
-              SKU Count: {{ plate.skuCount }} | Queued: {{ plate.totalQueued }}x
+              {{ t('queueMenu.skuCount', { n: plate.skuCount }) }} | {{ t('queueMenu.queued', { n: plate.totalQueued }) }}
               <br />
               <span class="text-caption">
-                Printers: {{ plate.printers.map(p => p.printerName).join(', ') }}
+                {{ t('queueMenu.printers') }}: {{ plate.printers.map(p => p.printerName).join(', ') }}
               </span>
             </v-list-item-subtitle>
 
@@ -103,7 +103,7 @@
                   </template>
 
                   <v-list density="compact" min-width="200">
-                    <v-list-subheader>Submit to Printer</v-list-subheader>
+                    <v-list-subheader>{{ t('queueMenu.submitTo') }}</v-list-subheader>
                     <v-list-item
                       v-for="printer in plate.printers"
                       :key="printer.printerId"
@@ -126,14 +126,14 @@
         <v-card-actions>
           <v-chip size="small" variant="text">
             <v-icon size="small" class="mr-1">inventory</v-icon>
-            {{ totalJobs }} total jobs
+            {{ t('queueMenu.totalJobs', { n: totalJobs }) }}
           </v-chip>
           <v-spacer />
           <v-btn
             variant="text"
             @click="menu = false"
           >
-            Close
+            {{ t('common.close') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -142,10 +142,13 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref, computed, mergeProps } from "vue";
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
+
+const { t } = useI18n()
 
 const menu = ref(false)
 const snackbar = useSnackbar()
@@ -161,11 +164,11 @@ const error = computed(() => queryError.value?.message || null)
 const submitJobToPrinter = async (jobId: number, printerId: number) => {
   try {
     await PrintQueueService.submitToPrinter(jobId, printerId)
-    snackbar.info('Job submitted to printer')
+    snackbar.info(t('queueMenu.submitted'))
     await refetch()
   } catch (err) {
     console.error('Failed to submit job:', err)
-    snackbar.error('Failed to submit job to printer')
+    snackbar.error(t('queueMenu.submitFailed'))
   }
 }
 </script>

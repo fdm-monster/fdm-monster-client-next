@@ -32,7 +32,7 @@
       @drop.prevent="onDropRemove"
     >
       <v-icon size="large" class="mr-2">delete_forever</v-icon>
-      <span class="text-h6">Drop here to remove from grid</span>
+      <span class="text-h6">{{ t('grid.dropToRemove') }}</span>
     </div>
 
     <img
@@ -45,6 +45,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import PrinterGridTile from '@/components/PrinterGrid/PrinterGridTile.vue'
 import { usePrinterStore } from '@/store/printer.store'
@@ -54,6 +55,8 @@ import { useFloorStore } from '@/store/floor.store'
 import { FloorService } from '@/backend/floor.service'
 import { usePrinterFilters } from '@/shared/printer-filter.composable'
 import { useGridStore } from '@/store/grid.store'
+
+const { t } = useI18n()
 
 const printerStore = usePrinterStore()
 const floorStore = useFloorStore()

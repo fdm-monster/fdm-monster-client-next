@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from "vue";
 import { useDialog } from "@/shared/dialog.composable";
 import { DialogName } from "@/components/Generic/Dialogs/dialog.constants";
@@ -10,6 +11,8 @@ import { usePrinterStateStore } from "@/store/printer-state.store";
 import { useUploadsStore } from "@/store/uploads.store";
 import { useSnackbar } from "@/shared/snackbar.composable";
 import { formatFileSize } from "@/utils/file-size.util";
+
+const { t } = useI18n()
 
 const printersStore = usePrinterStore()
 const printerStateStore = usePrinterStateStore()
@@ -56,8 +59,8 @@ const uploadFile = (startPrint: boolean) => {
     selectedPrintersValue.length - accessiblePrinters.length
   if (incompleteListCount > 0) {
     snackbar.openInfoMessage({
-      title: `${incompleteListCount} printers inaccessible`,
-      subtitle: 'These were skipped from uploading.'
+      title: t('grid.upload.inaccessible', { n: incompleteListCount }),
+      subtitle: t('grid.upload.skipped')
     })
   }
 
@@ -96,7 +99,7 @@ const openPrinter = (printer: PrinterDto) => {
             v-if="selectedPrinters.length === 0"
             size="small"
           >
-            No selected printers
+            {{ t('grid.upload.noSelected') }}
           </v-chip>
           <v-chip
             v-for="selectedPrinter in selectedPrinters"
@@ -138,7 +141,7 @@ const openPrinter = (printer: PrinterDto) => {
           @click="batchReprintFiles()"
         >
           <v-icon class="pr-2" size="small">refresh</v-icon>
-          Batch reprint
+          {{ t('grid.upload.batchReprint') }}
         </v-btn>
         <v-btn
           :disabled="selectedPrinters.length === 0"
@@ -148,7 +151,7 @@ const openPrinter = (printer: PrinterDto) => {
           @click="clearSelectedPrinters()"
         >
           <v-icon class="pr-2" size="small">delete</v-icon>
-          Clear all ({{ selectedPrinters.length }})
+          {{ t('grid.upload.clearAll', { n: selectedPrinters.length }) }}
         </v-btn>
         <v-btn
           class="ml-2"
@@ -156,7 +159,7 @@ const openPrinter = (printer: PrinterDto) => {
           size="small"
           @click="fileUpload?.click()"
         >
-          Select gcode file
+          {{ t('grid.upload.selectFile') }}
         </v-btn>
         <v-btn
           :disabled="!selectedFile"
@@ -166,7 +169,7 @@ const openPrinter = (printer: PrinterDto) => {
           size="small"
           @click="uploadFile(false)"
         >
-          Upload only
+          {{ t('grid.upload.uploadOnly') }}
         </v-btn>
         <v-btn
           :disabled="!selectedFile"
@@ -176,7 +179,7 @@ const openPrinter = (printer: PrinterDto) => {
           size="small"
           @click="uploadFile(true)"
         >
-          Upload and print
+          {{ t('grid.upload.uploadAndPrint') }}
         </v-btn>
         <input
           ref="fileUpload"

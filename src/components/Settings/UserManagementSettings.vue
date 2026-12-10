@@ -8,7 +8,7 @@
         style="margin: 250px; position: absolute"
       />
 
-      <SettingSection title="User Management" :usecols="false">
+      <SettingSection :title="t('users.title')" :usecols="false">
         <div class="mb-4">
           <v-btn
             :disabled="!profile?.isRootUser"
@@ -16,18 +16,18 @@
             prepend-icon="add"
             @click="openCreateUserDialog()"
           >
-            Create Verified User
+            {{ t('users.createVerified') }}
           </v-btn>
         </div>
 
         <v-table theme="dark" hover>
           <thead>
             <tr>
-              <th scope="col" class="text-left">Username</th>
-              <th scope="col" class="text-left">Status</th>
-              <th scope="col" class="text-left">Roles</th>
-              <th scope="col" class="text-left">Created</th>
-              <th scope="col" class="text-right">Actions</th>
+              <th scope="col" class="text-left">{{ t('login.username') }}</th>
+              <th scope="col" class="text-left">{{ t('maintenanceLogs.status') }}</th>
+              <th scope="col" class="text-left">{{ t('users.roles') }}</th>
+              <th scope="col" class="text-left">{{ t('files.details.created') }}</th>
+              <th scope="col" class="text-right">{{ t('printers.headers.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -45,7 +45,7 @@
                     size="x-small"
                     class="ml-2"
                   >
-                    You
+                    {{ t('users.you') }}
                   </v-chip>
                 </div>
               </td>
@@ -55,7 +55,7 @@
                     :color="user.isVerified ? 'success' : 'warning'"
                     size="x-small"
                   >
-                    {{ user.isVerified ? 'Verified' : 'Unverified' }}
+                    {{ user.isVerified ? t('users.verified') : t('users.unverified') }}
                   </v-chip>
                   <v-chip
                     v-if="user.isDemoUser"
@@ -80,7 +80,7 @@
                   >
                     <template v-slot:prepend-item v-if="user.isRootUser">
                       <v-list-item>
-                        <v-chip size="small" color="error">OWNER</v-chip>
+                        <v-chip size="small" color="error">{{ t('users.owner') }}</v-chip>
                       </v-list-item>
                       <v-divider />
                     </template>
@@ -92,7 +92,7 @@
                     size="x-small"
                     color="error"
                   >
-                    OWNER
+                    {{ t('users.owner') }}
                   </v-chip>
                   <v-chip
                     v-for="role of user.roles"
@@ -108,7 +108,7 @@
               </td>
               <td>
                 <div class="d-flex justify-end ga-1">
-                  <v-tooltip :text="user.isVerified ? 'Set user to unverified' : 'Set user to verified'">
+                  <v-tooltip :text="user.isVerified ? t('users.setUnverified') : t('users.setVerified')">
                     <template v-slot:activator="{ props }">
                       <v-btn
                         v-bind="props"
@@ -124,7 +124,7 @@
                     </template>
                   </v-tooltip>
 
-                  <v-tooltip text="Toggle owner status">
+                  <v-tooltip :text="t('users.toggleOwner')">
                     <template v-slot:activator="{ props }">
                       <v-btn
                         v-bind="props"
@@ -140,7 +140,7 @@
                     </template>
                   </v-tooltip>
 
-                  <v-tooltip text="Delete user">
+                  <v-tooltip :text="t('users.delete')">
                     <template v-slot:activator="{ props }">
                       <v-btn
                         v-bind="props"
@@ -166,6 +166,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { UserService } from '@/backend/user.service'
 import { Role, User } from '@/models/user.model'
@@ -176,6 +177,8 @@ import { useSnackbar } from '@/shared/snackbar.composable'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const snackbar = useSnackbar()
 const loading = ref<boolean>(false)
@@ -214,7 +217,7 @@ function isCurrentAccount(user: User): boolean {
 }
 
 async function deleteUser(user: User) {
-  if (!confirm(`Are you sure you want to delete ${user.username}?`)) {
+  if (!confirm(t('users.confirmDelete', { name: user.username }))) {
     return
   }
 
@@ -229,19 +232,17 @@ async function deleteUser(user: User) {
   }
   loading.value = false
 
-  snackbar.info(`User ${user.username} deleted`)
+  snackbar.info(t('users.deleted', { name: user.username }))
 }
 
 async function verifyUser(user: User, isVerified: boolean = true) {
   if (user.isRootUser) {
-    snackbar.error('You are not allowed to do perform this action on an owner')
+    snackbar.error(t('users.notAllowedOnOwner'))
     return
   }
   if (
     !confirm(
-      `Are you sure you want to ${isVerified ? 'verify' : 'unverify'} ${
-        user.username
-      }?`
+      isVerified ? t('users.confirmVerify', { name: user.username }) : t('users.confirmUnverify', { name: user.username })
     )
   ) {
     return
@@ -260,23 +261,21 @@ async function verifyUser(user: User, isVerified: boolean = true) {
 
   snackbar.info(
     isVerified
-      ? `User ${user.username} verified`
-      : `User ${user.username} unverified`
+      ? t('users.verifiedMsg', { name: user.username })
+      : t('users.unverifiedMsg', { name: user.username })
   )
 }
 
 async function setRootUser(user: User, isRootUser: boolean = true) {
   if (!profile.value?.isRootUser) {
     snackbar.error(
-      "You are not allowed to do perform this action as you're not an owner"
+      t('users.notOwner')
     )
   }
 
   if (
     !confirm(
-      `You are about to ${isRootUser ? 'set' : 'remove'} owner rights on ${
-        user.username
-      }. Are you sure?`
+      isRootUser ? t('users.confirmSetOwner', { name: user.username }) : t('users.confirmRemoveOwner', { name: user.username })
     )
   ) {
     return
@@ -295,8 +294,8 @@ async function setRootUser(user: User, isRootUser: boolean = true) {
 
   snackbar.info(
     isRootUser
-      ? `User ${user.username} set to owner`
-      : `User ${user.username} is no longer owner`
+      ? t('users.ownerSet', { name: user.username })
+      : t('users.ownerRemoved', { name: user.username })
   )
 }
 
@@ -306,11 +305,11 @@ async function updateUserRoles(user: User) {
     loading.value = true
     await UserService.setUserRoles(user.id, user.roles)
     await userQuery.refetch()
-    snackbar.info(`Roles updated for ${user.username}`)
+    snackbar.info(t('users.rolesUpdated', { name: user.username }))
   } catch (e) {
     loading.value = false
     console.error(e)
-    snackbar.error(`Failed to update roles for ${user.username}`)
+    snackbar.error(t('users.rolesFailed', { name: user.username }))
     throw e
   }
   loading.value = false

@@ -31,6 +31,11 @@ export class UserService extends BaseService {
     return await this.get<User>(path)
   }
 
+  static async setProfileLanguage(language: string | null) {
+    const path = ServerApi.userProfileLanguageRoute
+    return await this.post<User>(path, { language })
+  }
+
   static async changePassword(
     id: number,
     oldPassword: string,
