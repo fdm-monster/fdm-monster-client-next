@@ -18,6 +18,7 @@ const item = (
   status: 'QUEUED',
   createdAt: new Date(),
   filamentColors,
+  filamentType: filamentColors?.length ? 'PLA;PLA;PETG' : null,
   estimatedTimeSeconds,
   filamentGrams
 })
@@ -43,10 +44,11 @@ describe('transformToPlateView', () => {
       fileName: 'a.gcode',
       totalQueued: 2,
       filamentColors: ['#FF0000', '#00FF00'],
+      filamentTypes: ['PLA', 'PETG'],
       estimatedTimeSeconds: 4320,
       filamentGrams: 18.89
     })
-    expect(view.plates[1]).toMatchObject({ fileName: 'b.gcode', totalQueued: 1, filamentColors: [] })
+    expect(view.plates[1]).toMatchObject({ fileName: 'b.gcode', totalQueued: 1, filamentColors: [], filamentTypes: [] })
     expect(view.plates[1].estimatedTimeSeconds).toBeUndefined()
     expect(view.plates[1].filamentGrams).toBeUndefined()
   })

@@ -74,27 +74,7 @@
               {{ plate.fileName }}
             </v-list-item-title>
 
-            <div
-              v-if="plate.filamentColors.length"
-              class="d-flex flex-wrap ga-1 my-1"
-              data-testid="queue-filament-colors"
-            >
-              <v-tooltip
-                v-for="(color, idx) in plate.filamentColors"
-                :key="idx"
-                :text="color"
-                location="top"
-              >
-                <template #activator="{ props }">
-                  <span
-                    v-bind="props"
-                    class="filament-color-dot"
-                    :style="{ backgroundColor: color }"
-                    :aria-label="color"
-                  />
-                </template>
-              </v-tooltip>
-            </div>
+            <FilamentColorDots :colors="plate.filamentColors" class="my-1" />
 
             <v-list-item-subtitle>
               <span v-if="plate.estimatedTimeSeconds" class="mr-2" data-testid="queue-time">
@@ -102,6 +82,9 @@
               </span>
               <span v-if="plate.filamentGrams" class="mr-2" data-testid="queue-grams">
                 <v-icon size="x-small">scale</v-icon> {{ plate.filamentGrams.toFixed(1) }} g
+              </span>
+              <span v-if="plate.filamentTypes.length" class="mr-2" data-testid="queue-types">
+                {{ plate.filamentTypes.join(', ') }}
               </span>
               <span>Queued: {{ plate.totalQueued }}x</span>
               <br />
@@ -149,10 +132,15 @@
         <v-divider v-if="queueCount > 0" />
 
         <v-card-actions>
-          <v-chip size="small" variant="text">
-            <v-icon size="small" class="mr-1">inventory</v-icon>
+          <v-btn
+            size="small"
+            variant="text"
+            prepend-icon="inventory"
+            :to="{ name: RouteNames.PrintJobs, query: { tab: 'queue' } }"
+            @click="menu = false"
+          >
             {{ totalJobs }} total jobs
-          </v-chip>
+          </v-btn>
           <v-spacer />
           <v-btn
             variant="text"
@@ -172,6 +160,8 @@ import { useGlobalQueueQuery } from '@/queries/global-queue.query'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatDuration } from '@/utils/date-time.utils'
+import { RouteNames } from '@/router/route-names'
+import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
 
 const menu = ref(false)
 const snackbar = useSnackbar()
@@ -197,14 +187,6 @@ const submitJobToPrinter = async (jobId: number, printerId: number) => {
 </script>
 
 <style scoped>
-.filament-color-dot {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--v-border-color), 0.6);
-}
-
 .queue-list :deep(.v-list-item) {
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }

@@ -80,6 +80,7 @@ export interface PrintJobDto {
   metadata: BaseMetadata | null
   statistics: PrintStatistics | null
   thumbnails: ThumbnailInfo[]
+  filamentColors?: string[] | null
 }
 
 export interface PrintJobSearchParams {
