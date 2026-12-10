@@ -15,7 +15,7 @@
             >{{ avatarInitials }}</v-avatar
           >
           <span class="pl-5"
-            >New verified User
+            >{{ t('users.newVerified') }}
 
             <v-tooltip top>
               <template v-slot:activator="{ props }">

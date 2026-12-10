@@ -187,7 +187,7 @@
                 {{ t('cameras.getStarted') }}
               </div>
               <div class="text-body-2 text-medium-emphasis mb-4 px-4">
-                Add your first camera stream to monitor your 3D printers
+                {{ t('cameras.getStartedHint') }}
               </div>
               <v-btn
                 color="primary"

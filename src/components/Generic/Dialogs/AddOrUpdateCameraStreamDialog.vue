@@ -32,7 +32,7 @@
           <v-text-field
             v-model="cameraStream.name"
             :label="t('cameraDialog.name')"
-            placeholder="e.g., Front Camera, Ender 3 Cam"
+            :placeholder="t('cameraDialog.namePlaceholder')"
             prepend-inner-icon="label"
             variant="outlined"
             density="comfortable"

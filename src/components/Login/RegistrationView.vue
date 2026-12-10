@@ -25,7 +25,7 @@
               </v-toolbar-title>
 
               <v-toolbar-title class="mt-lg-6 mt-sm-5 mb-md-5">
-                Welcome! Please register your account
+                {{ t('register.welcome') }}
               </v-toolbar-title>
             </div>
 
@@ -43,7 +43,10 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import RegistrationForm from './RegistrationForm.vue'
+
+const { t } = useI18n()
 </script>
 
 <style lang="scss">

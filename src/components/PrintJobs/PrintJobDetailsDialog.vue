@@ -106,7 +106,7 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">trending_up</v-icon>
-                  Progress & Duration
+                  {{ t('jobDetails.progressDuration') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
@@ -212,7 +212,7 @@
               <v-card v-if="is3MFMultiPlate" variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 bg-info">
                   <v-icon start size="small">layers</v-icon>
-                  3MF Multi-Plate Information
+                  {{ t('jobDetails.multiPlateInfo') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>

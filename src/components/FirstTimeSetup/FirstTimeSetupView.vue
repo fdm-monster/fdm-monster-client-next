@@ -484,7 +484,7 @@ async function importYaml() {
       await router.push({ name: 'Home' })
     }
   } catch (error) {
-    snackbar.error('Failed to import YAML configuration.')
+    snackbar.error(t('setup.yamlImportFailed'))
   }
 }
 </script>

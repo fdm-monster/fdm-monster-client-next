@@ -33,7 +33,7 @@
           >
             lock
           </v-icon>
-          <h3>Permission Denied</h3>
+          <h3>{{ t('permission.title') }}</h3>
         </v-card-title>
         <v-card-subtitle class="mt-1">
           {{ t('permission.text') }}

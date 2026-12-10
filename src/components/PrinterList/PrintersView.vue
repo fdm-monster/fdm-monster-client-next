@@ -526,7 +526,7 @@ const toggleEnabled = async (printer: PrinterDto) => {
 const attachCameraToPrinter = async (cameraId: number, printerId: number) => {
   const camera = cameras.value.find(c => c.id === cameraId)
   if (!camera) {
-    snackbar.error('Camera not found')
+    snackbar.error(t('printers.cameraNotFound'))
     return
   }
 
@@ -547,7 +547,7 @@ const attachCameraToPrinter = async (cameraId: number, printerId: number) => {
 const detachCameraFromPrinter = async (cameraId: number) => {
   const camera = cameras.value.find(c => c.id === cameraId)
   if (!camera) {
-    snackbar.error('Camera not found')
+    snackbar.error(t('printers.cameraNotFound'))
     return
   }
 

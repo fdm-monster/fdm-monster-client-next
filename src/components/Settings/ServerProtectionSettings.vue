@@ -24,9 +24,7 @@
 
       <SettingSection :usecols="false" :title="t('protection.expiryTitle')">
         <v-alert class="mb-6" color="secondary">
-          <v-icon>info</v-icon> &nbsp; Be cautious, setting the wrong expiry
-          could make you lose access to the server or make your user
-          experience highly degraded!
+          <v-icon>info</v-icon> &nbsp; {{ t('protection.expiryWarning') }}
         </v-alert>
 
         <v-row>

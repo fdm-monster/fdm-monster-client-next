@@ -165,7 +165,7 @@
                       <div>
                         <strong>{{ t('octofarm.importState') }}: </strong>
                         <span>
-                          {{ validationStatus ? 'success' : 'failed' }}, {{ numPrinters }} printer(s) found
+                          {{ t(validationStatus ? 'octofarm.stateSuccess' : 'octofarm.stateFailed', { n: numPrinters }, numPrinters) }}
                         </span>
                       </div>
                     </div>
@@ -482,7 +482,7 @@ const parsedPrinters = async () => {
     }
 
     if (validationFailed) {
-      errorMessage.value = `${failedPrinterDetails.length} printer(s) failed validation`
+      errorMessage.value = t('octofarm.printersFailedValidation', { n: failedPrinterDetails.length }, failedPrinterDetails.length)
       errorDetailedMessage.value = failedPrinterDetails.join('; ')
       validationStatus.value = false
       return validPrinters // Return only valid printers

@@ -36,7 +36,7 @@
                       <div>
                         <div class="text-subtitle-1 font-weight-medium">{{ floor.name }}</div>
                         <div class="text-caption text-medium-emphasis">
-                          Floor Order #{{ floor.order }} • {{ floor.printers.length }} printer(s) assigned
+                          {{ t('floors.orderAndCount', { order: floor.order, n: floor.printers.length }, floor.printers.length) }}
                         </div>
                       </div>
                     </div>

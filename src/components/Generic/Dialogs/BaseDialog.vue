@@ -8,9 +8,9 @@
   >
     <slot>
       <div class="pa-3 text--primary">
-        No content defined in dialog.
+        {{ t('common.noDialogContent') }}
         <v-btn @click="dialog.closeDialog()">
-          <v-icon class="mr-3">close</v-icon>Close
+          <v-icon class="mr-3">close</v-icon>{{ t('common.close') }}
         </v-btn>
       </div>
     </slot>
@@ -19,6 +19,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDialogsStore } from '@/store/dialog.store'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { onKeyStroke } from '@vueuse/core'
@@ -35,6 +36,7 @@ const props = defineProps({
   }
 })
 
+const { t } = useI18n()
 const dialogsStore = useDialogsStore()
 const emit = defineEmits(['escape', 'opened', 'beforeOpened'])
 const dialog = useDialog(props.id)

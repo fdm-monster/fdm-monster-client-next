@@ -6,7 +6,7 @@
   >
     <v-card-text>
       <v-form>
-        <label> Username </label>
+        <label> {{ t('register.username') }} </label>
         <v-text-field
           v-model="username"
           :rules="[

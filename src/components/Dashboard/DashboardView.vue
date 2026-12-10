@@ -6,7 +6,7 @@
         <div class="text-center mb-2">
           <h1 class="text-h4 font-weight-bold">{{ t('dashboard.welcome') }}</h1>
           <p class="text-subtitle-1 text-medium-emphasis mb-0">
-            Manage your 3D print farm with ease
+            {{ t('dashboard.subtitle') }}
           </p>
         </div>
       </v-col>

@@ -131,7 +131,8 @@
     "copyToClipboard": "Copiar al portapapeles",
     "done": "Listo",
     "hide": "Ocultar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "noDialogContent": "Este diálogo no tiene contenido."
   },
   "time": {
     "notAvailable": "N/D",
@@ -537,7 +538,8 @@
     "details": {
       "host": "Host",
       "connection": "Conexión"
-    }
+    },
+    "cameraNotFound": "No se encontró la cámara"
   },
   "dashboard": {
     "welcome": "Bienvenido a FDM Monster",
@@ -572,7 +574,8 @@
       "OFFLINE": "SIN CONEXIÓN",
       "PRINTING": "IMPRIMIENDO",
       "READY": "LISTA"
-    }
+    },
+    "subtitle": "Gestiona tu granja de impresión 3D fácilmente"
   },
   "cameras": {
     "addCamera": "Agregar cámara",
@@ -593,7 +596,8 @@
     "unassigned": "Cámaras sin impresora",
     "confirmDelete": "¿Seguro que quieres borrar {name}?",
     "count": "{n} cámaras",
-    "unavailableCount": "{n} sin conexión"
+    "unavailableCount": "{n} sin conexión",
+    "getStartedHint": "Añade tu primera cámara para vigilar tus impresoras 3D"
   },
   "cameraDialog": {
     "updateTitle": "Editar cámara",
@@ -630,7 +634,8 @@
     "ratio219": "21:9 (ultra panorámica)",
     "rotationNone": "Ninguna (0°)",
     "rotationDegrees": "{n}° en sentido horario",
-    "invalidUrl": "Escribe una URL válida"
+    "invalidUrl": "Escribe una URL válida",
+    "namePlaceholder": "p. ej., Cámara frontal, Cámara Ender 3"
   },
   "tags": {
     "available": "Etiquetas disponibles",
@@ -852,7 +857,9 @@
     "loadFailed": "No se pudieron cargar los detalles del trabajo",
     "plate": "Bandeja {n}",
     "objectCount": "{n} objetos",
-    "failedAt": "Falló el"
+    "failedAt": "Falló el",
+    "progressDuration": "Progreso y duración",
+    "multiPlateInfo": "Información de placas 3MF"
   },
   "setup": {
     "stepIntro": "Introducción",
@@ -899,7 +906,8 @@
     "invalidFile": "Archivo no válido. Inténtalo de nuevo.",
     "emptyFile": "El archivo está vacío.",
     "importSuccess": "¡Importación correcta!",
-    "importSuccessSubtitle": "Tu configuración se restauró."
+    "importSuccessSubtitle": "Tu configuración se restauró.",
+    "yamlImportFailed": "No se pudo importar la configuración YAML."
   },
   "users": {
     "title": "Usuarios",
@@ -935,7 +943,8 @@
     "invalidPassword": "Contraseña no válida",
     "selectRole": "Elige un rol",
     "created": "Usuario {name} creado",
-    "createFailed": "No se pudo crear el usuario"
+    "createFailed": "No se pudo crear el usuario",
+    "newVerified": "Nuevo usuario verificado"
   },
   "account": {
     "loginDisabled": "El inicio de sesión está desactivado. Para cambiar tu usuario y contraseña, actívalo en Protección del servidor, inicia sesión y vuelve a esta página.",
@@ -991,7 +1000,8 @@
     "confirmDelete": "¿Seguro que quieres borrar este piso? Las impresoras no se borran.",
     "deleted": "Piso borrado",
     "orderUpdated": "Orden de pisos actualizado",
-    "orderFailed": "No se pudo cambiar el orden de los pisos"
+    "orderFailed": "No se pudo cambiar el orden de los pisos",
+    "orderAndCount": "Orden del piso #{order} • {n} impresora asignada | Orden del piso #{order} • {n} impresoras asignadas"
   },
   "slicer": {
     "title": "Integración con PrusaSlicer",
@@ -1026,7 +1036,8 @@
     "loginUpdated": "Ajuste de inicio de sesión actualizado",
     "registrationUpdated": "Ajuste de registro actualizado",
     "expiryReset": "Duración de la sesión restablecida",
-    "expiryUpdated": "Duración de la sesión actualizada"
+    "expiryUpdated": "Duración de la sesión actualizada",
+    "expiryWarning": "¡Cuidado! Una caducidad incorrecta puede hacer que pierdas el acceso al servidor o empeorar mucho tu experiencia de uso."
   },
   "upgrade": {
     "current": "Versiones en uso",
@@ -1177,7 +1188,10 @@
     "selectFile": "Elige un archivo PrintersDB.json para importar",
     "noValid": "No se encontraron impresoras válidas",
     "validationOk": "Validación correcta",
-    "foundPrinters": "Impresoras encontradas"
+    "foundPrinters": "Impresoras encontradas",
+    "stateSuccess": "correcto, {n} impresora encontrada | correcto, {n} impresoras encontradas",
+    "stateFailed": "fallido, {n} impresora encontrada | fallido, {n} impresoras encontradas",
+    "printersFailedValidation": "{n} impresora no pasó la validación | {n} impresoras no pasaron la validación"
   },
   "yaml": {
     "title": "Importar/exportar YAML",
@@ -1201,7 +1215,8 @@
     "page": "Página",
     "required": "Permisos necesarios",
     "roles": "Roles que sirven",
-    "apiPath": "Ruta de la API con problema"
+    "apiPath": "Ruta de la API con problema",
+    "title": "Permiso denegado"
   },
   "register": {
     "usernameMin": "El usuario debe tener al menos 3 caracteres",
@@ -1211,6 +1226,8 @@
     "back": "Volver al inicio de sesión",
     "disabled": "El registro está desactivado, habla con tu administrador",
     "error": "Error al registrar la cuenta",
-    "created": "Cuenta creada, ya puedes iniciar sesión"
+    "created": "Cuenta creada, ya puedes iniciar sesión",
+    "welcome": "¡Bienvenido! Registra tu cuenta",
+    "username": "Usuario"
   }
 }
