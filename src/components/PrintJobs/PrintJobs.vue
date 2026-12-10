@@ -943,6 +943,7 @@ import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vu
 import { useSnackbar } from '@/shared/snackbar.composable'
 import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
 import { uniqueFilamentTypes } from '@/utils/filament.util'
+import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { formatDate, formatRelativeTime, formatDuration } from '@/utils/date-time.utils'
@@ -963,6 +964,8 @@ watch(activeTab, (newTab) => {
     loadQueue()
   }
 })
+
+const { submitQueuedJob } = useQueueSubmit()
 
 const filamentTypesOf = (item: any): string[] =>
   uniqueFilamentTypes(activeTab.value === 'jobs' ? item.metadata?.filamentType : item.filamentType)
@@ -1781,8 +1784,15 @@ const confirmSubmitToPrinter = async () => {
 
   submitting.value = true
   try {
-    // Submit the job to the selected printer
-    await PrintQueueService.submitToPrinter(jobToSubmit.value.jobId, selectedPrinterForSubmit.value)
+    // Submit the job to the selected printer (asks for the tool heads on a Snapmaker U1)
+    const printerName = printerStore.printers.find((p) => p.id === selectedPrinterForSubmit.value)?.name
+    const submitted = await submitQueuedJob(
+      jobToSubmit.value.jobId,
+      selectedPrinterForSubmit.value,
+      jobToSubmit.value.fileName,
+      printerName
+    )
+    if (!submitted) return
 
     info(
       'Job Submitted to Printer',

@@ -33,6 +33,7 @@ declare module 'vue' {
     ErrorStateMessage: typeof import('./components/Generic/Loaders/ErrorStateMessage.vue')['default']
     ExperimentalSettings: typeof import('./components/Settings/ExperimentalSettings.vue')['default']
     FilamentColorDots: typeof import('./components/Generic/Filament/FilamentColorDots.vue')['default']
+    FilamentMapDialog: typeof import('./components/Generic/Dialogs/FilamentMapDialog.vue')['default']
     FileDetailsDialog: typeof import('./components/Files/FileDetailsDialog.vue')['default']
     FileExplorerAction: typeof import('./components/Generic/Actions/FileExplorerAction.vue')['default']
     FileExplorerSideNav: typeof import('./components/Generic/FileExplorerSideNav.vue')['default']
