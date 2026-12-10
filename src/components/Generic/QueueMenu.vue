@@ -66,7 +66,7 @@
           >
             <template #prepend>
               <v-avatar color="primary" size="48">
-                <strong>{{ plate.skuCount }}</strong>
+                <strong>{{ plate.totalQueued }}x</strong>
               </v-avatar>
             </template>
 
@@ -97,7 +97,13 @@
             </div>
 
             <v-list-item-subtitle>
-              SKU Count: {{ plate.skuCount }} | Queued: {{ plate.totalQueued }}x
+              <span v-if="plate.estimatedTimeSeconds" class="mr-2" data-testid="queue-time">
+                <v-icon size="x-small">schedule</v-icon> {{ formatDuration(plate.estimatedTimeSeconds) }}
+              </span>
+              <span v-if="plate.filamentGrams" class="mr-2" data-testid="queue-grams">
+                <v-icon size="x-small">scale</v-icon> {{ plate.filamentGrams.toFixed(1) }} g
+              </span>
+              <span>Queued: {{ plate.totalQueued }}x</span>
               <br />
               <span class="text-caption">
                 Printers: {{ plate.printers.map(p => p.printerName).join(', ') }}
@@ -106,9 +112,6 @@
 
             <template #append>
               <div class="d-flex align-center ga-2">
-                <v-chip size="small" color="info">
-                  {{ plate.totalQueued }}
-                </v-chip>
 
                 <!-- Submit button with printer selection -->
                 <v-menu v-if="plate.printers.length > 0">
@@ -168,6 +171,7 @@ import { ref, computed, mergeProps } from "vue";
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
+import { formatDuration } from '@/utils/date-time.utils'
 
 const menu = ref(false)
 const snackbar = useSnackbar()

@@ -7,6 +7,8 @@ interface PlateView {
   jobId: number;
   fileName: string;
   filamentColors: string[];
+  estimatedTimeSeconds?: number;
+  filamentGrams?: number;
   skuCount: number;
   totalQueued: number;
   printers: Array<{
@@ -42,6 +44,8 @@ export function transformToPlateView(response: GlobalQueueResponse): GlobalQueue
     if (!plate.filamentColors.length && item.filamentColors?.length) {
       plate.filamentColors = item.filamentColors;
     }
+    plate.estimatedTimeSeconds ||= item.estimatedTimeSeconds || undefined;
+    plate.filamentGrams ||= item.filamentGrams || undefined;
     plate.totalQueued++;
     plate.printers.push({
       printerId: item.printerId,
