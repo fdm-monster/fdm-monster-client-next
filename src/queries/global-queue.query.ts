@@ -6,6 +6,7 @@ export const globalQueueQueryKey = "global-queue";
 interface PlateView {
   jobId: number;
   fileName: string;
+  filamentColors: string[];
   skuCount: number;
   totalQueued: number;
   printers: Array<{
@@ -21,7 +22,7 @@ interface GlobalQueuePlateView {
   plates: PlateView[];
 }
 
-function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateView {
+export function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateView {
   // Group items by fileName to create plate view
   const plateMap = new Map<string, PlateView>();
 
@@ -30,6 +31,7 @@ function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateVi
       plateMap.set(item.fileName, {
         jobId: item.jobId,
         fileName: item.fileName,
+        filamentColors: [],
         skuCount: 1,
         totalQueued: 0,
         printers: [],
@@ -37,6 +39,9 @@ function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateVi
     }
 
     const plate = plateMap.get(item.fileName)!;
+    if (!plate.filamentColors.length && item.filamentColors?.length) {
+      plate.filamentColors = item.filamentColors;
+    }
     plate.totalQueued++;
     plate.printers.push({
       printerId: item.printerId,

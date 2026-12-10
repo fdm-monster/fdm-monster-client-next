@@ -74,6 +74,28 @@
               {{ plate.fileName }}
             </v-list-item-title>
 
+            <div
+              v-if="plate.filamentColors.length"
+              class="d-flex flex-wrap ga-1 my-1"
+              data-testid="queue-filament-colors"
+            >
+              <v-tooltip
+                v-for="(color, idx) in plate.filamentColors"
+                :key="idx"
+                :text="color"
+                location="top"
+              >
+                <template #activator="{ props }">
+                  <span
+                    v-bind="props"
+                    class="filament-color-dot"
+                    :style="{ backgroundColor: color }"
+                    :aria-label="color"
+                  />
+                </template>
+              </v-tooltip>
+            </div>
+
             <v-list-item-subtitle>
               SKU Count: {{ plate.skuCount }} | Queued: {{ plate.totalQueued }}x
               <br />
@@ -171,6 +193,14 @@ const submitJobToPrinter = async (jobId: number, printerId: number) => {
 </script>
 
 <style scoped>
+.filament-color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--v-border-color), 0.6);
+}
+
 .queue-list :deep(.v-list-item) {
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }

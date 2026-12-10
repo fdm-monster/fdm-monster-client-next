@@ -22,6 +22,7 @@ export interface GlobalQueueResponse {
     createdAt: Date
     estimatedTimeSeconds?: number
     filamentGrams?: number
+    filamentColors?: string[] | null
   }>
   page: number
   pageSize: number
