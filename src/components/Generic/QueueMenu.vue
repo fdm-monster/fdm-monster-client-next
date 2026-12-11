@@ -65,17 +65,33 @@
             lines="two"
           >
             <template #prepend>
-              <v-avatar color="primary" size="48">
-                <strong>{{ plate.skuCount }}</strong>
-              </v-avatar>
+              <v-badge
+                :content="`${plate.totalQueued}x`"
+                color="primary"
+                location="bottom end"
+                class="mr-4"
+              >
+                <FileThumbnailCell :file-storage-id="plate.fileStorageId" :thumbnails="plate.thumbnails" />
+              </v-badge>
             </template>
 
             <v-list-item-title>
               {{ plate.fileName }}
             </v-list-item-title>
 
+            <FilamentColorDots :colors="plate.filamentColors" class="my-1" />
+
             <v-list-item-subtitle>
-              SKU Count: {{ plate.skuCount }} | Queued: {{ plate.totalQueued }}x
+              <span v-if="plate.estimatedTimeSeconds" class="mr-2" data-testid="queue-time">
+                <v-icon size="x-small">schedule</v-icon> {{ formatDuration(plate.estimatedTimeSeconds) }}
+              </span>
+              <span v-if="plate.filamentGrams" class="mr-2" data-testid="queue-grams">
+                <v-icon size="x-small">scale</v-icon> {{ plate.filamentGrams.toFixed(1) }} g
+              </span>
+              <span v-if="plate.filamentTypes.length" class="mr-2" data-testid="queue-types">
+                {{ plate.filamentTypes.join(', ') }}
+              </span>
+              <span>Queued: {{ plate.totalQueued }}x</span>
               <br />
               <span class="text-caption">
                 Printers: {{ plate.printers.map(p => p.printerName).join(', ') }}
@@ -84,9 +100,6 @@
 
             <template #append>
               <div class="d-flex align-center ga-2">
-                <v-chip size="small" color="info">
-                  {{ plate.totalQueued }}
-                </v-chip>
 
                 <!-- Submit button with printer selection -->
                 <v-menu v-if="plate.printers.length > 0">
@@ -107,7 +120,7 @@
                     <v-list-item
                       v-for="printer in plate.printers"
                       :key="printer.printerId"
-                      @click="submitJobToPrinter(plate.jobId, printer.printerId)"
+                      @click="submitJobToPrinter(plate.jobId, printer.printerId, plate.fileName, printer.printerName)"
                     >
                       <template #prepend>
                         <v-icon size="small">print</v-icon>
@@ -124,10 +137,15 @@
         <v-divider v-if="queueCount > 0" />
 
         <v-card-actions>
-          <v-chip size="small" variant="text">
-            <v-icon size="small" class="mr-1">inventory</v-icon>
+          <v-btn
+            size="small"
+            variant="text"
+            prepend-icon="inventory"
+            :to="{ name: RouteNames.PrintJobs, query: { tab: 'queue' } }"
+            @click="menu = false"
+          >
             {{ totalJobs }} total jobs
-          </v-chip>
+          </v-btn>
           <v-spacer />
           <v-btn
             variant="text"
@@ -144,8 +162,12 @@
 <script setup lang="ts">
 import { ref, computed, mergeProps } from "vue";
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
-import { PrintQueueService } from '@/backend/print-queue.service'
+import { useQueueSubmit } from '@/shared/queue-submit.composable'
 import { useSnackbar } from '@/shared/snackbar.composable'
+import { formatDuration } from '@/utils/date-time.utils'
+import { RouteNames } from '@/router/route-names'
+import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
+import FileThumbnailCell from '@/components/Files/FileThumbnailCell.vue'
 
 const menu = ref(false)
 const snackbar = useSnackbar()
@@ -158,14 +180,17 @@ const totalJobs = computed(() => queueData.value?.totalJobs || 0)
 const plates = computed(() => queueData.value?.plates || [])
 const error = computed(() => queryError.value?.message || null)
 
-const submitJobToPrinter = async (jobId: number, printerId: number) => {
+const { submitQueuedJob } = useQueueSubmit()
+
+const submitJobToPrinter = async (jobId: number, printerId: number, fileName: string, printerName?: string) => {
   try {
-    await PrintQueueService.submitToPrinter(jobId, printerId)
+    const submitted = await submitQueuedJob(jobId, printerId, fileName, printerName)
+    if (!submitted) return
     snackbar.info('Job submitted to printer')
     await refetch()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Failed to submit job:', err)
-    snackbar.error('Failed to submit job to printer')
+    snackbar.error(err?.response?.data?.message || err?.message || 'Failed to submit job to printer')
   }
 }
 </script>

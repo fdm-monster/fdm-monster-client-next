@@ -40,6 +40,7 @@
     <PrinterControlDialog />
     <JsonViewerDialog />
     <PrintJobDetailsDialog />
+    <FilamentMapDialog />
     <FileThumbnailViewer />
   </v-app>
 </template>
