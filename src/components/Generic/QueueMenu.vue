@@ -65,17 +65,33 @@
             lines="two"
           >
             <template #prepend>
-              <v-avatar color="primary" size="48">
-                <strong>{{ plate.skuCount }}</strong>
-              </v-avatar>
+              <v-badge
+                :content="`${plate.totalQueued}x`"
+                color="primary"
+                location="bottom end"
+                class="mr-4"
+              >
+                <FileThumbnailCell :file-storage-id="plate.fileStorageId" :thumbnails="plate.thumbnails" />
+              </v-badge>
             </template>
 
             <v-list-item-title>
               {{ plate.fileName }}
             </v-list-item-title>
 
+            <FilamentColorDots :colors="plate.filamentColors" class="my-1" />
+
             <v-list-item-subtitle>
-              SKU Count: {{ plate.skuCount }} | Queued: {{ plate.totalQueued }}x
+              <span v-if="plate.estimatedTimeSeconds" class="mr-2" data-testid="queue-time">
+                <v-icon size="x-small">schedule</v-icon> {{ formatDuration(plate.estimatedTimeSeconds) }}
+              </span>
+              <span v-if="plate.filamentGrams" class="mr-2" data-testid="queue-grams">
+                <v-icon size="x-small">scale</v-icon> {{ plate.filamentGrams.toFixed(1) }} g
+              </span>
+              <span v-if="plate.filamentTypes.length" class="mr-2" data-testid="queue-types">
+                {{ plate.filamentTypes.join(', ') }}
+              </span>
+              <span>Queued: {{ plate.totalQueued }}x</span>
               <br />
               <span class="text-caption">
                 Printers: {{ plate.printers.map(p => p.printerName).join(', ') }}
@@ -84,9 +100,6 @@
 
             <template #append>
               <div class="d-flex align-center ga-2">
-                <v-chip size="small" color="info">
-                  {{ plate.totalQueued }}
-                </v-chip>
 
                 <!-- Submit button with printer selection -->
                 <v-menu v-if="plate.printers.length > 0">
@@ -124,10 +137,15 @@
         <v-divider v-if="queueCount > 0" />
 
         <v-card-actions>
-          <v-chip size="small" variant="text">
-            <v-icon size="small" class="mr-1">inventory</v-icon>
+          <v-btn
+            size="small"
+            variant="text"
+            prepend-icon="inventory"
+            :to="{ name: RouteNames.PrintJobs, query: { tab: 'queue' } }"
+            @click="menu = false"
+          >
             {{ totalJobs }} total jobs
-          </v-chip>
+          </v-btn>
           <v-spacer />
           <v-btn
             variant="text"
@@ -146,6 +164,10 @@ import { ref, computed, mergeProps } from "vue";
 import { useGlobalQueueQuery } from '@/queries/global-queue.query'
 import { PrintQueueService } from '@/backend/print-queue.service'
 import { useSnackbar } from '@/shared/snackbar.composable'
+import { formatDuration } from '@/utils/date-time.utils'
+import { RouteNames } from '@/router/route-names'
+import FilamentColorDots from '@/components/Generic/Filament/FilamentColorDots.vue'
+import FileThumbnailCell from '@/components/Files/FileThumbnailCell.vue'
 
 const menu = ref(false)
 const snackbar = useSnackbar()

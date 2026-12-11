@@ -1,11 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { PrintQueueService, GlobalQueueResponse } from "@/backend/print-queue.service";
+import { uniqueFilamentTypes } from "@/utils/filament.util";
+import type { ThumbnailInfo } from "@/backend/file-storage.service";
 
 export const globalQueueQueryKey = "global-queue";
 
 interface PlateView {
   jobId: number;
   fileName: string;
+  filamentColors: string[];
+  filamentTypes: string[];
+  fileStorageId: string | null;
+  thumbnails: ThumbnailInfo[];
+  estimatedTimeSeconds?: number;
+  filamentGrams?: number;
   skuCount: number;
   totalQueued: number;
   printers: Array<{
@@ -21,7 +29,7 @@ interface GlobalQueuePlateView {
   plates: PlateView[];
 }
 
-function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateView {
+export function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateView {
   // Group items by fileName to create plate view
   const plateMap = new Map<string, PlateView>();
 
@@ -30,6 +38,10 @@ function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateVi
       plateMap.set(item.fileName, {
         jobId: item.jobId,
         fileName: item.fileName,
+        filamentColors: [],
+        filamentTypes: [],
+        fileStorageId: null,
+        thumbnails: [],
         skuCount: 1,
         totalQueued: 0,
         printers: [],
@@ -37,6 +49,18 @@ function transformToPlateView(response: GlobalQueueResponse): GlobalQueuePlateVi
     }
 
     const plate = plateMap.get(item.fileName)!;
+    if (!plate.filamentColors.length && item.filamentColors?.length) {
+      plate.filamentColors = item.filamentColors;
+    }
+    if (!plate.fileStorageId && item.fileStorageId) {
+      plate.fileStorageId = item.fileStorageId;
+      plate.thumbnails = item.thumbnails ?? [];
+    }
+    if (!plate.filamentTypes.length) {
+      plate.filamentTypes = uniqueFilamentTypes(item.filamentType);
+    }
+    plate.estimatedTimeSeconds ||= item.estimatedTimeSeconds || undefined;
+    plate.filamentGrams ||= item.filamentGrams || undefined;
     plate.totalQueued++;
     plate.printers.push({
       printerId: item.printerId,

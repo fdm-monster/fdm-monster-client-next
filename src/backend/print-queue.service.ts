@@ -1,5 +1,6 @@
 import { BaseService } from '@/backend/base.service'
 import { ServerApi } from '@/backend/server.api'
+import type { ThumbnailInfo } from '@/backend/file-storage.service'
 
 export interface QueuedJob {
   id: number
@@ -22,6 +23,10 @@ export interface GlobalQueueResponse {
     createdAt: Date
     estimatedTimeSeconds?: number
     filamentGrams?: number
+    filamentColors?: string[] | null
+    filamentType?: string | null
+    fileStorageId?: string | null
+    thumbnails?: ThumbnailInfo[]
   }>
   page: number
   pageSize: number
