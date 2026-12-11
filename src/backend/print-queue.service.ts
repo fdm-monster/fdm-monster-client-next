@@ -56,6 +56,14 @@ export class PrintQueueService extends BaseService {
     return this.delete<PrinterQueueResponse>(path)
   }
 
+  /**
+   * Queues `count` more copies of a job (same file) on a printer, right after it when it is queued there.
+   */
+  static async addCopies(printerId: number, jobId: number, count = 1): Promise<{ printerId: number; jobIds: number[] }> {
+    const path = `${ServerApi.printQueueRoute}/${printerId}/copies/${jobId}`
+    return this.post<{ printerId: number; jobIds: number[] }>(path, { count })
+  }
+
   static async reorderQueue(printerId: number, jobIds: number[]): Promise<PrinterQueueResponse> {
     const path = `${ServerApi.printQueueRoute}/${printerId}/reorder`
     return this.put<PrinterQueueResponse>(path, { jobIds })
