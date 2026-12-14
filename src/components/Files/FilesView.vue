@@ -332,6 +332,7 @@
               </v-tooltip>
             </v-btn>
             <v-btn
+              aria-label="Download file"
               icon="download"
               size="small"
               variant="text"
