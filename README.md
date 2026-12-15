@@ -93,6 +93,17 @@ yarn build
 
 Once the build process is completed, your application will be ready for deployment in a production environment.
 
+### Docker image
+
+Build the image from this repository with:
+
+```bash
+docker build -f docker/Dockerfile -t fdm-monster-client-next .
+```
+
+The image serves the client on port 80 and proxies API and Socket.IO requests
+to `fdm-monster:4000` on the container network.
+
 ## 📸 Documentation Screenshots
 
 This project includes Playwright setup for capturing screenshots for documentation purposes.

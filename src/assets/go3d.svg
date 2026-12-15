@@ -1,5 +1,5 @@
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
     <linearGradient id="g" x1="20" y1="15" x2="110" y2="110" gradientUnits="userSpaceOnUse">
       <stop stop-color="#52E5E5"/>
@@ -24,9 +24,4 @@
         stroke-width="7" stroke-linecap="round"/>
   <circle cx="105" cy="15" r="5" fill="#FF9B50"/>
 
-  <!-- Wordmark -->
-  <text x="140" y="82" fill="currentColor"
-        font-family="Inter, Arial, sans-serif"
-        font-size="66" font-weight="750"
-        letter-spacing="-4">Go3D</text>
 </svg>
