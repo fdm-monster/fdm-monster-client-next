@@ -1,0 +1,32 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" fill="none">
+  <defs>
+    <linearGradient id="g" x1="20" y1="15" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#52E5E5"/>
+      <stop offset="1" stop-color="#258BFF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 3D printed G mark -->
+  <g stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 29 64 13 22 37V86L64 110 106 86V65"
+          stroke-width="9"/>
+    <path d="M64 110V61L22 37M64 61l42-24"
+          stroke-width="6"/>
+    <path d="M64 61 43 49M64 61l21-12"
+          stroke-width="5"/>
+    <path d="M64 61h26v17H64"
+          stroke-width="7"/>
+  </g>
+
+  <!-- Extrusion accent -->
+  <path d="M92 29 102 18" stroke="#FF9B50"
+        stroke-width="7" stroke-linecap="round"/>
+  <circle cx="105" cy="15" r="5" fill="#FF9B50"/>
+
+  <!-- Wordmark -->
+  <text x="140" y="82" fill="currentColor"
+        font-family="Inter, Arial, sans-serif"
+        font-size="66" font-weight="750"
+        letter-spacing="-4">Go3D</text>
+</svg>

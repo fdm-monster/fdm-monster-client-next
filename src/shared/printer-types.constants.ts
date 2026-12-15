@@ -8,6 +8,7 @@ export const OctoPrintType = 0
 export const MoonrakerType = 1
 export const PrusaLinkType = 2
 export const BambuType = 3
+export const Go3DType = 4
 
 // Type check functions
 export function isOctoPrintType(printerType?: number) {
@@ -26,6 +27,10 @@ export function isBambuType(printerType?: number) {
   return printerType === BambuType
 }
 
+export function isGo3DType(printerType?: number) {
+  return printerType === Go3DType
+}
+
 export function getPrinterTypeName(printerType?: number) {
   if (isOctoPrintType(printerType)) {
     return 'OctoPrint'
@@ -35,6 +40,8 @@ export function getPrinterTypeName(printerType?: number) {
     return 'PrusaLink'
   } else if (isBambuType(printerType)) {
     return 'Bambu'
+  } else if (isGo3DType(printerType)) {
+    return 'Go3D'
   } else {
     return 'Unknown'
   }
@@ -67,5 +74,6 @@ export const PRINTER_TYPES = [
   { name: getPrinterTypeName(OctoPrintType), value: OctoPrintType },
   { name: getPrinterTypeName(MoonrakerType), value: MoonrakerType },
   { name: getPrinterTypeName(PrusaLinkType), value: PrusaLinkType },
-  { name: getPrinterTypeName(BambuType), value: BambuType }
+  { name: getPrinterTypeName(BambuType), value: BambuType },
+  { name: getPrinterTypeName(Go3DType), value: Go3DType }
 ] as const

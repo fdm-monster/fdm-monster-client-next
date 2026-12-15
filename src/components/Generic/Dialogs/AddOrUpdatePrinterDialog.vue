@@ -103,13 +103,13 @@
             />
 
             <v-text-field
-              v-if="formData.printerType === OctoPrintType"
+              v-if="formData.printerType === OctoPrintType || formData.printerType === MoonrakerType || formData.printerType === Go3DType"
               v-model="formData.apiKey"
               :counter="apiKeyRules.length"
               class="ma-1"
               hint="User or Application Key with 32 or 43 characters (Global API key will fail)"
               :label="
-                formData.printerType === OctoPrintType || formData.printerType === MoonrakerType
+                formData.printerType === OctoPrintType || formData.printerType === MoonrakerType || formData.printerType === Go3DType
                   ? 'API Key (required)*'
                   : 'API Key (unsupported)'
               "
@@ -248,7 +248,8 @@ import { useFeatureStore } from "@/store/features.store";
 import klipperLogoSvg from "@/assets/klipper-logo.svg";
 import octoPrintTentacleSvg from "@/assets/octoprint-tentacle.svg";
 import prusaLinkLogoSvg from "@/assets/prusa-link-logo.svg";
-import bambuLogoSvg from "@/assets/bambu-logo.png";
+import go3DSvg from "@/assets/go3d.svg";
+import bambuLogoPng from "@/assets/bambu-logo.png";
 import {
   getPrinterTypeName,
   isMoonrakerType, isPrusaLinkType, isBambuType,
@@ -256,6 +257,8 @@ import {
   OctoPrintType,
   PrusaLinkType,
   BambuType,
+  Go3DType,
+  isGo3DType,
 } from "@/shared/printer-types.constants";
 import PrinterChecksPanel from "@/components/Generic/Dialogs/PrinterChecksPanel.vue";
 import { useFloorStore } from "@/store/floor.store";
@@ -311,9 +314,15 @@ const serviceTypes = computed(() => {
       ...(hasBambuSupport ? [{
         name: getPrinterTypeName(BambuType),
         type: BambuType,
-        logo: bambuLogoSvg,
+        logo: bambuLogoPng,
         height: "60px",
       }] : []),
+            {
+        name: getPrinterTypeName(Go3DType),
+        type: Go3DType,
+        logo: go3DSvg,
+        height: "60px",
+      },
     ];
   }
 
@@ -437,6 +446,9 @@ const isValid = () => {
   }
   if (isPrusaLinkType(form.printerType) || isBambuType(form.printerType)) {
     return form.printerURL?.length && form.name?.length && form.username?.length && form.password?.length;
+  }
+  if (isGo3DType(form.printerType)) {
+    return form.printerURL?.length && form.name?.length;
   }
   return form.printerURL?.length && form.name?.length && form.apiKey?.length;
 };

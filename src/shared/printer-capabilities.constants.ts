@@ -1,4 +1,4 @@
-import { OctoPrintType, MoonrakerType, PrusaLinkType, BambuType } from './printer-types.constants'
+import { OctoPrintType, MoonrakerType, PrusaLinkType, BambuType, Go3DType } from './printer-types.constants'
 
 export interface PrinterCapabilities {
   hasSerialConnection: boolean      // Can connect/disconnect via serial/USB
@@ -40,11 +40,20 @@ const BAMBU_CAPABILITIES: PrinterCapabilities = {
   hasPrinterControl: true
 }
 
+const GO3D_CAPABILITIES: PrinterCapabilities = {
+  hasSerialConnection: false,
+  canSyncName: false,
+  hasWebInterface: false,
+  hasEmergencyStop: false,
+  hasPrinterControl: true
+}
+
 const CAPABILITIES_MAP: Record<number, PrinterCapabilities> = {
   [OctoPrintType]: OCTOPRINT_CAPABILITIES,
   [MoonrakerType]: MOONRAKER_CAPABILITIES,
   [PrusaLinkType]: PRUSALINK_CAPABILITIES,
-  [BambuType]: BAMBU_CAPABILITIES
+  [BambuType]: BAMBU_CAPABILITIES,
+  [Go3DType]: GO3D_CAPABILITIES
 }
 
 export function hasSerialConnection(printerType: number): boolean {
