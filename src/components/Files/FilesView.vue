@@ -101,11 +101,67 @@
         </v-btn>
       </v-card-title>
 
+      <!-- Bulk actions -->
+      <v-card-text
+        v-if="filteredFiles.length > 0"
+        class="d-flex align-center flex-wrap ga-2 pb-0"
+      >
+        <v-btn
+          color="error"
+          variant="tonal"
+          size="small"
+          :disabled="selectedIds.length === 0 || bulkDeleting"
+          :loading="bulkDeleting && bulkMode === 'selected'"
+          data-testid="bulk-delete-selected"
+          @click="deleteSelectedFiles"
+        >
+          <v-icon start>delete_sweep</v-icon>
+          Delete selected ({{ selectedIds.length }})
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="outlined"
+          size="small"
+          :disabled="bulkDeleting"
+          :loading="bulkDeleting && bulkMode === 'all'"
+          data-testid="bulk-delete-all"
+          @click="deleteAllShownFiles"
+        >
+          <v-icon start>delete_forever</v-icon>
+          {{ searchQuery ? `Delete all matching (${filteredFiles.length})` : `Delete all files (${filteredFiles.length})` }}
+        </v-btn>
+        <v-btn
+          v-if="selectedIds.length > 0"
+          variant="text"
+          size="small"
+          :disabled="bulkDeleting"
+          @click="selectedIds = []"
+        >
+          Clear selection
+        </v-btn>
+        <v-progress-linear
+          v-if="bulkDeleting"
+          :model-value="bulkProgress.total ? (bulkProgress.done / bulkProgress.total) * 100 : 0"
+          color="error"
+          height="20"
+          class="mt-2"
+        >
+          <template #default>
+            <div class="text-caption">
+              Deleting {{ bulkProgress.done }} / {{ bulkProgress.total }}
+            </div>
+          </template>
+        </v-progress-linear>
+      </v-card-text>
+
       <v-card-text>
         <v-data-table
+          v-model="selectedIds"
           :headers="headers"
           :items="filteredFiles"
           :loading="loading"
+          item-value="fileStorageId"
+          show-select
           class="files-table"
           loading-text="Loading files..."
           no-data-text="No files found"
@@ -395,6 +451,10 @@ const uploadProgress = ref<
 >([])
 const fileInput = ref<HTMLInputElement | null>(null)
 const analyzingFiles = ref<Set<string>>(new Set())
+const selectedIds = ref<string[]>([])
+const bulkDeleting = ref(false)
+const bulkMode = ref<'selected' | 'all' | null>(null)
+const bulkProgress = ref({ done: 0, total: 0 })
 
 const headers = [
   { title: '', key: 'thumbnail', sortable: false, width: '80px' },
@@ -461,6 +521,74 @@ const deleteFile = async (file: FileMetadata) => {
     console.error('Failed to delete file:', error)
     snackbar.error('Failed to delete file')
   }
+}
+
+const BULK_DELETE_CONCURRENCY = 4
+
+const deleteFilesInBulk = async (ids: string[]) => {
+  if (ids.length === 0) return
+
+  bulkDeleting.value = true
+  bulkProgress.value = { done: 0, total: ids.length }
+  const failed: string[] = []
+  const queue = [...ids]
+
+  const worker = async () => {
+    while (queue.length > 0) {
+      const id = queue.shift()!
+      try {
+        await FileStorageService.deleteFile(id)
+      } catch (error) {
+        console.error(`Failed to delete file ${id}:`, error)
+        failed.push(id)
+      } finally {
+        bulkProgress.value.done++
+      }
+    }
+  }
+
+  try {
+    await Promise.all(
+      Array.from({ length: Math.min(BULK_DELETE_CONCURRENCY, ids.length) }, worker)
+    )
+  } finally {
+    bulkDeleting.value = false
+    bulkMode.value = null
+  }
+
+  const deleted = ids.length - failed.length
+  if (failed.length === 0) {
+    snackbar.info(`Deleted ${deleted} file(s)`)
+  } else {
+    snackbar.error(`Deleted ${deleted} file(s), ${failed.length} failed`)
+  }
+
+  // Keep only the failed ones selected so they can be retried
+  selectedIds.value = failed
+  await loadFiles()
+}
+
+const deleteSelectedFiles = async () => {
+  const ids = [...selectedIds.value]
+  if (ids.length === 0) return
+  if (!confirm(`Delete ${ids.length} selected file(s)? This cannot be undone.`)) {
+    return
+  }
+  bulkMode.value = 'selected'
+  await deleteFilesInBulk(ids)
+}
+
+const deleteAllShownFiles = async () => {
+  const ids = filteredFiles.value.map((f) => f.fileStorageId)
+  if (ids.length === 0) return
+  const scope = searchQuery.value
+    ? `all ${ids.length} file(s) matching "${searchQuery.value}"`
+    : `ALL ${ids.length} file(s) in storage`
+  if (!confirm(`Delete ${scope}? This cannot be undone.`)) {
+    return
+  }
+  bulkMode.value = 'all'
+  await deleteFilesInBulk(ids)
 }
 
 const analyzeFile = async (file: FileMetadata) => {
