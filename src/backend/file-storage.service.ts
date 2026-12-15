@@ -22,6 +22,7 @@ export interface FileMetadata {
     nozzleDiameterMm?: number
     layerHeight?: number
     totalLayers?: number
+    filamentColors?: string[] | null
     [key: string]: any
   }
 }
