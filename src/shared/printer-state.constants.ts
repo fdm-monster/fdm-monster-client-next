@@ -1,3 +1,4 @@
+import { i18n } from '@/plugins/i18n'
 import {
   PrinterStateDto,
   SocketState
@@ -154,6 +155,38 @@ export function interpretStates(
       description: currentState.error
     }
   }
+}
+
+// Printer states are kept in English (code compares them); translate only when showing them.
+// Texts reported by the printer itself (e.g. OctoPrint's "Offline after error: ...") are shown as-is.
+const STATE_TRANSLATION_KEYS: Record<string, string> = {
+  Disabled: 'disabled',
+  Maintenance: 'maintenance',
+  Offline: 'offline',
+  Finding: 'finding',
+  Disconnected: 'disconnected',
+  Error: 'error',
+  Paused: 'paused',
+  Pausing: 'pausing',
+  Resuming: 'resuming',
+  Cancelling: 'cancelling',
+  Starting: 'starting',
+  Finishing: 'finishing',
+  Operational: 'operational',
+  Printing: 'printing',
+  Ready: 'ready',
+  Idle: 'idle',
+  'API key wrong': 'apiKeyWrong',
+  'API unreachable': 'apiUnreachable',
+  'No API connection': 'noApiConnection',
+  'Unknown state': 'unknownState',
+  'Awaiting state': 'awaitingState'
+}
+
+export function translatePrinterState(text?: string): string | undefined {
+  if (!text) return text
+  const key = STATE_TRANSLATION_KEYS[text]
+  return key ? i18n.global.t(`printerState.${ key }`) : text
 }
 
 const toCurrentState = (printerState: PrinterStateDto) =>

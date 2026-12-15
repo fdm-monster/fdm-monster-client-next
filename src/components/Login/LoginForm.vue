@@ -6,12 +6,12 @@
   >
     <v-card-text>
       <v-form>
-        <label> Username </label>
+        <label> {{ t('login.username') }} </label>
         <v-text-field
           v-model="username"
           prepend-icon="person"
           autofocus
-          label="Username"
+          :label="t('login.username')"
           name="login"
           type="text"
           variant="underlined"
@@ -22,7 +22,7 @@
           :append-inner-icon="showPassword ? 'visibility_off' : 'visibility'"
           @click:append-inner="showPassword = !showPassword"
           :type="showPassword ? 'text' : 'password'"
-          label="Password"
+          :label="t('login.password')"
           name="password"
           password
           prepend-icon="lock"
@@ -45,7 +45,7 @@
           density="compact"
           variant="outlined"
         >
-          Reason for automatic logout: {{ authStore.lastLogoutReason }}
+          {{ t('login.logoutReason', { reason: authStore.lastLogoutReason }) }}
         </v-alert>
       </v-form>
     </v-card-text>
@@ -59,7 +59,7 @@
         style="width: 100%"
         @click="login()"
       >
-        Login
+        {{ t('login.login') }}
       </v-btn>
     </v-card-actions>
     <v-card-actions>
@@ -71,7 +71,7 @@
         style="width: 100%"
         @click="gotoRegistration()"
       >
-        Register new account {{ authStore.registration ? '' : '(not enabled)' }}
+        {{ authStore.registration ? t('login.register') : t('login.registerDisabled') }}
         <v-icon
           class="pl-5"
           icon="right"
@@ -84,6 +84,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useEventBus } from '@vueuse/core'
 import { AxiosError } from 'axios'
 import { useAuthStore } from '@/store/auth.store'
@@ -104,6 +105,7 @@ const route = useRoute()
 const loading = ref(false)
 const loginEvent = useEventBus('auth:login')
 const snackbar = useSnackbar()
+const { t } = useI18n()
 
 const formIsDisabled = computed(() => {
   return (username.value ?? '')?.length < 3 || (password.value ?? '').length < 3
@@ -167,12 +169,12 @@ async function login() {
       if (reasonCode === AUTH_ERROR_REASON.AccountNotVerified) {
         snackbar.error(
           convertedReason,
-          'Please ask your administrator to verify your account and try again.'
+          t('login.accountNotVerifiedHelp')
         )
       } else if (reasonCode === AUTH_ERROR_REASON.PasswordChangeRequired) {
         snackbar.error(
           convertedReason,
-          'Your password needs to be changed. This feature is sadly not finished'
+          t('login.passwordChangeRequiredHelp')
         )
       }
 
@@ -181,11 +183,10 @@ async function login() {
     }
 
     snackbar.openErrorMessage({
-      title: 'Error logging in',
-      subtitle: 'Please test your connection and try again.'
+      title: t('login.errorTitle'),
+      subtitle: t('login.errorSubtitle')
     })
-    errorMessage.value =
-      'Error logging in - status code ' + (e as AxiosError)?.response?.status
+    errorMessage.value = t('login.errorStatus', { status: (e as AxiosError)?.response?.status })
     password.value = ''
 
     return

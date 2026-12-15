@@ -65,8 +65,11 @@
   </v-snackbar>
 </template>
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ProgressMessage, useSnackbar } from '@/shared/snackbar.composable'
 import { onMounted, ref } from 'vue'
+
+const { t } = useI18n()
 
 const snackbar = useSnackbar()
 const snackbarOpened = ref(false)
@@ -135,7 +138,7 @@ onMounted(() => {
     if (!progressTracked.value.length) {
       // Dwell the notification snackbar for a timeout duration
       progressTimeout.value = 2000
-      snackbarTitle.value = 'Upload ended'
+      snackbarTitle.value = t('uploads.ended')
       console.debug(
         `[AppSnackbars] Setting timeout to ${progressTimeout.value}`
       )
@@ -158,7 +161,7 @@ onMounted(() => {
       record.value = value
       record.completed = completed
     }
-    snackbarTitle.value = 'Uploading files'
+    snackbarTitle.value = t('uploads.uploading')
   })
 })
 </script>

@@ -6,7 +6,7 @@
       color="surface-variant"
     >
       <div class="d-flex align-center justify-space-between mb-3">
-        <h4 class="text-subtitle-1 font-weight-bold">Connection Tests</h4>
+        <h4 class="text-subtitle-1 font-weight-bold">{{ t('printerDialog.connectionTests') }}</h4>
         <v-chip
           :color="hasFailures ? 'error' : 'success'"
           size="small"
@@ -20,7 +20,7 @@
 
       <div v-if="getEvents().length === 0" class="text-center py-6 text-medium-emphasis">
         <v-icon icon="mdi:mdi-information-outline" size="32" class="mb-2 opacity-50" />
-        <div class="text-caption">No test results yet</div>
+        <div class="text-caption">{{ t('printerDialog.noTestResults') }}</div>
       </div>
 
       <div v-else class="checks-list">
@@ -59,8 +59,11 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useTestPrinterStore } from '@/store/test-printer.store'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   cols?: number

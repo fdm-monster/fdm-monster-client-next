@@ -4,7 +4,7 @@
     @click="getFiles()"
   >
     <v-icon>refresh</v-icon>
-    <span class="d-none d-lg-inline"> Refresh files </span>
+    <span class="d-none d-lg-inline"> {{ $t('actions.refreshFiles') }} </span>
   </v-btn>
 </template>
 

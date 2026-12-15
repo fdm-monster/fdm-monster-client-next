@@ -7,7 +7,7 @@
       width="800"
     >
       <template #activator="{ props }">
-        <v-tooltip location="bottom" :text="`Active Jobs (${activePrintCount})`">
+        <v-tooltip location="bottom" :text="t('jobsMenu.tooltip', { n: activePrintCount })">
           <template #activator="{ props: tooltipProps }">
             <v-btn
               :color="activePrintCount ? 'success' : ''"
@@ -15,7 +15,7 @@
               v-bind="mergeProps(props, tooltipProps)"
             >
               <v-icon>work</v-icon>
-              <span class="d-none d-lg-inline ml-2">Active Jobs ({{ activePrintCount }})</span>
+              <span class="d-none d-lg-inline ml-2">{{ t('jobsMenu.tooltip', { n: activePrintCount }) }}</span>
               <v-badge
                 v-if="activePrintCount > 0"
                 :content="activePrintCount"
@@ -31,7 +31,7 @@
       <v-card>
         <v-card-title class="d-flex align-center">
           <v-icon class="mr-2">work</v-icon>
-          Active Print Jobs
+          {{ t('jobsMenu.title') }}
           <v-spacer/>
           <v-chip size="small" color="success">{{ activePrintCount }}</v-chip>
         </v-card-title>
@@ -41,8 +41,8 @@
           <v-text-field
             v-model="searchString"
             clearable
-            label="Search"
-            placeholder="Search by filename or printer name..."
+            :label="t('jobsMenu.search')"
+            :placeholder="t('jobsMenu.searchPlaceholder')"
             prepend-inner-icon="search"
             variant="outlined"
             density="compact"
@@ -55,12 +55,12 @@
             <PrinterTagFilter
               v-model="selectedTags"
               :tags="tags"
-              label="Filter by tags"
+              :label="t('grid.filterByTags')"
               style="flex: 1"
             />
             <PrinterTypeFilter
               v-model="selectedPrinterTypes"
-              label="Filter by type"
+              :label="t('grid.filterByType')"
               style="flex: 1"
             />
           </div>
@@ -69,7 +69,7 @@
         <v-divider/>
 
         <v-list style="overflow-y: auto; flex-shrink: 1">
-          <v-list-item v-if="!activePrintCount"> No active prints</v-list-item>
+          <v-list-item v-if="!activePrintCount">{{ t('jobsMenu.none') }}</v-list-item>
           <v-list-item
             v-for="{ printer, job } of activePrintJobs"
             :key="printer.id"
@@ -93,9 +93,9 @@
             </v-list-item-title>
 
             <v-list-item-subtitle>
-              Elapsed: {{ formatDuration(job?.progress.printTime ?? 0) }} /
-              Remaining: {{ formatDuration(job?.progress.printTimeLeft ?? 0) }} <br/>
-              Printer: {{ printer.name }}
+              {{ t('jobsMenu.elapsed') }}: {{ formatDuration(job?.progress.printTime ?? 0) }} /
+              {{ t('jobsMenu.remaining') }}: {{ formatDuration(job?.progress.printTimeLeft ?? 0) }} <br/>
+              {{ t('printerControl.printer') }}: {{ printer.name }}
             </v-list-item-subtitle>
           </v-list-item>
         </v-list>
@@ -105,7 +105,7 @@
 
           <v-btn variant="tonal" @click="menu = false">
             <v-icon class="mr-2">close</v-icon>
-            Close
+            {{ t('common.close') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -114,12 +114,15 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed, watch, onMounted, mergeProps } from "vue";
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { usePrinterFilters } from '@/shared/printer-filter.composable'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
 import { formatDuration } from "@/utils/date-time.utils";
+
+const { t } = useI18n()
 
 const printerStateStore = usePrinterStateStore()
 const searchString = ref('')

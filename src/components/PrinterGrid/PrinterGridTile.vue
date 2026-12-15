@@ -66,7 +66,7 @@
           v-if="!thumbnail?.length"
           :src="logoPng"
           :width="tileIconThumbnailSize"
-          alt="No thumbnail was found in GCode"
+          :alt="t('grid.tile.noThumbnail')"
           style="opacity: 0.3; filter: grayscale(100%)"
         />
         <v-img
@@ -119,7 +119,7 @@
               <v-icon size="16">folder</v-icon>
             </v-btn>
           </template>
-          <template v-slot:default>Files</template>
+          <template v-slot:default>{{ t('grid.tile.files') }}</template>
         </v-tooltip>
 
         <v-tooltip location="top">
@@ -136,7 +136,7 @@
             </v-btn>
           </template>
           <template v-slot:default>
-            View Printer Jobs
+            {{ t('grid.tile.viewJobs') }}
           </template>
         </v-tooltip>
       </div>
@@ -152,7 +152,7 @@
       >
         <!-- File name -->
         <small class="file-name">
-          {{ currentPrintingFilePath ?? 'No File' }}
+          {{ currentPrintingFilePath ?? t('grid.tile.noFile') }}
         </small>
       </div>
 
@@ -175,7 +175,7 @@
               <v-icon>open_with</v-icon>
             </v-btn>
           </template>
-          <template v-slot:default>Move and home printer</template>
+          <template v-slot:default>{{ t('grid.tile.moveAndHome') }}</template>
         </v-tooltip>
 
         <v-tooltip v-if="hasSerialConnection(printer.printerType)" top>
@@ -192,7 +192,7 @@
               <v-icon>usb</v-icon>
             </v-btn>
           </template>
-          <template v-slot:default>Connect USB (only for OctoPrint)</template>
+          <template v-slot:default>{{ t('grid.tile.connectUsb') }}</template>
         </v-tooltip>
 
         <v-tooltip v-if="hasPrinterControl(printer.printerType)" top>
@@ -209,7 +209,7 @@
             </v-btn>
           </template>
           <template v-slot:default
-          >Reload printer connection and refresh all states
+          >{{ t('grid.tile.reloadConnection') }}
           </template>
         </v-tooltip>
 
@@ -231,7 +231,7 @@
             </v-btn>
           </template>
           <template v-slot:default>
-            {{ isPaused ? 'Resume print' : 'Pause print' }}
+            {{ isPaused ? t('grid.tile.resumePrint') : t('grid.tile.pausePrint') }}
           </template>
         </v-tooltip>
 
@@ -262,8 +262,8 @@
           <template v-slot:default
           >{{
               preferCancelOverQuickStop
-                ? 'Cancel current print gracefully'
-                : 'Perform quick stop of printer'
+                ? t('grid.tile.cancelGracefully')
+                : t('grid.tile.quickStop')
             }}
           </template>
         </v-tooltip>
@@ -281,7 +281,7 @@
               <v-icon>settings</v-icon>
             </v-btn>
           </template>
-          <template v-slot:default>Open printer settings</template>
+          <template v-slot:default>{{ t('grid.tile.openSettings') }}</template>
         </v-tooltip>
       </div>
 
@@ -311,7 +311,7 @@
                 v-bind="props"
               >
                 <span v-if="printer?.disabledReason">
-                  <small> MAINTENANCE</small>
+                  <small> {{ t('printerState.maintenance').toUpperCase() }}</small>
                   <v-icon
                     class="d-none d-xl-inline"
                     color="primary"
@@ -327,7 +327,7 @@
                       padding: '5px'
                     }"
                   >
-                    {{ printerState?.text?.toUpperCase() }}
+                    {{ translatePrinterState(printerState?.text)?.toUpperCase() }}
                   </small>
                 </span>
               </span>
@@ -335,7 +335,7 @@
 
             <template #default>
               <span>
-                {{ printer?.disabledReason ?? 'Printer disabled' }}
+                {{ printer?.disabledReason ?? t('grid.tile.printerDisabled') }}
               </span>
             </template>
           </v-tooltip>
@@ -346,6 +346,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, PropType } from 'vue'
 import { useRouter } from 'vue-router'
 import { PrintersService } from '@/backend'
@@ -353,7 +354,7 @@ import { usePrinterStore } from '@/store/printer.store'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { useSettingsStore } from '@/store/settings.store'
 import { useFloorStore } from '@/store/floor.store'
-import { interpretStates } from '@/shared/printer-state.constants'
+import { interpretStates, translatePrinterState } from '@/shared/printer-state.constants'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { PrinterDto } from '@/models/printers/printer.model'
 import { useSnackbar } from '@/shared/snackbar.composable'
@@ -363,6 +364,8 @@ import { useFileExplorer } from '@/shared/file-explorer.composable'
 import { dragAppId, INTENT, PrinterPlace, DRAG_EVENTS } from '@/shared/drag.constants'
 import { hasEmergencyStop, hasPrinterControl, hasSerialConnection } from '@/shared/printer-capabilities.constants'
 import logoPng from '@/assets/logo.png'
+
+const { t } = useI18n()
 
 const defaultColor = 'rgba(100,100,100,0.1)'
 
@@ -514,7 +517,7 @@ const clickRefreshSocket = async () => {
   if (!printerId.value) return
   await PrintersService.refreshSocket(printerId.value)
   snackbar.openInfoMessage({
-    title: 'Refreshing connection state'
+    title: t('grid.tile.refreshingConnection')
   })
 }
 
@@ -543,8 +546,8 @@ const clickOpenSettings = () => {
 const clickShowCurrentJob = async () => {
   if (!printerId.value) {
     snackbar.openInfoMessage({
-      title: 'No Printer',
-      subtitle: 'No printer to find jobs for'
+      title: t('grid.tile.noPrinter'),
+      subtitle: t('grid.tile.noPrinterSubtitle')
     })
     return
   }
@@ -568,7 +571,7 @@ const clickQuickStop = async () => {
 
   if (
     confirm(
-      'Are you sure to abort the print in Quick Stop mode? Please reconnect after.'
+      t('grid.tile.confirmQuickStop')
     )
   ) {
     await PrintersService.postQuickStopM112Command(printerId.value)

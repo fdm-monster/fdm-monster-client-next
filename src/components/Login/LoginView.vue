@@ -25,7 +25,7 @@
               </v-toolbar-title>
 
               <v-toolbar-title class="mt-lg-6 mt-sm-5 mb-md-5">
-                Welcome back! Please enter your details
+                {{ t('login.welcome') }}
               </v-toolbar-title>
             </div>
 
@@ -43,7 +43,10 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import LoginForm from './LoginForm.vue'
+
+const { t } = useI18n()
 </script>
 
 <style lang="scss">

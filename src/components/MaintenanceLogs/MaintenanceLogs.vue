@@ -4,7 +4,7 @@
     <v-card class="mb-4 mt-4" elevation="1">
       <v-card-title class="d-flex align-center py-2">
         <v-icon class="mr-2" color="primary" size="small">search</v-icon>
-        <span class="text-subtitle-1">Search & Filters</span>
+        <span class="text-subtitle-1">{{ t('maintenanceLogs.filters') }}</span>
         <v-spacer/>
 
         <v-btn
@@ -26,7 +26,7 @@
               :items="allPrinters"
               item-title="name"
               item-value="id"
-              label="Filter by printer"
+              :label="t('cameras.filterByPrinter')"
               prepend-inner-icon="print"
               variant="outlined"
               density="compact"
@@ -39,7 +39,7 @@
             <v-select
               v-model="selectedStatus"
               :items="statusOptions"
-              label="Filter by status"
+              :label="t('maintenanceLogs.filterByStatus')"
               prepend-inner-icon="info"
               variant="outlined"
               density="compact"
@@ -51,7 +51,7 @@
           <v-col cols="12" md="4">
             <PrinterTypeFilter
               v-model="selectedPrinterTypes"
-              label="Filter by Type"
+              :label="t('grid.filterByType')"
               @update:model-value="debouncedSearch"
             />
           </v-col>
@@ -62,7 +62,7 @@
             <PrinterTagFilter
               v-model="selectedTags"
               :tags="tags"
-              label="Filter by Tags"
+              :label="t('grid.filterByTags')"
               @update:model-value="debouncedSearch"
             />
           </v-col>
@@ -74,7 +74,7 @@
     <v-card elevation="1">
       <v-card-title class="d-flex align-center py-2">
         <v-icon class="mr-2" color="primary" size="small">list_alt</v-icon>
-        <span class="text-subtitle-1">Maintenance Logs</span>
+        <span class="text-subtitle-1">{{ t('pageTitle.maintenanceLogs') }}</span>
         <v-spacer/>
 
         <div v-if="!loading && totalLogs > 0" class="text-caption text-medium-emphasis">
@@ -92,8 +92,8 @@
           :items-length="totalLogs"
           :loading="loading"
           class="maintenance-logs-table"
-          loading-text="Loading maintenance logs..."
-          no-data-text="No maintenance logs found"
+          :loading-text="t('maintenanceLogs.loading')"
+          :no-data-text="t('maintenanceLogs.noData')"
           @update:options="handleUpdateOptions"
         >
           <!-- Status Column -->
@@ -104,7 +104,7 @@
               size="small"
               variant="elevated"
             >
-              {{ item.completed ? 'Completed' : 'Active' }}
+              {{ item.completed ? t('maintenanceLogs.completed') : t('maintenanceLogs.active') }}
             </v-chip>
           </template>
 
@@ -137,7 +137,7 @@
               </v-avatar>
               <div>
                 <div class="text-body-2 font-weight-medium">
-                  {{ item.printerName || 'Unknown Printer' }}
+                  {{ item.printerName || t('batchReprint.unknownPrinter') }}
                 </div>
                 <div class="text-caption text-medium-emphasis">
                   {{ getFloorName(item.printerId) }}
@@ -221,7 +221,7 @@
                   <template #prepend>
                     <v-icon>info</v-icon>
                   </template>
-                  <v-list-item-title>View Details</v-list-item-title>
+                  <v-list-item-title>{{ t('files.actions.viewDetails') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-list-item
@@ -231,7 +231,7 @@
                   <template #prepend>
                     <v-icon>check_circle</v-icon>
                   </template>
-                  <v-list-item-title>Mark as Completed</v-list-item-title>
+                  <v-list-item-title>{{ t('maintenanceLogs.markCompleted') }}</v-list-item-title>
                 </v-list-item>
 
                 <v-divider/>
@@ -243,7 +243,7 @@
                   <template #prepend>
                     <v-icon color="error">delete</v-icon>
                   </template>
-                  <v-list-item-title>Delete Log</v-list-item-title>
+                  <v-list-item-title>{{ t('maintenanceLogs.delete') }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -262,6 +262,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted } from 'vue'
 import { PrinterMaintenanceLogService } from '@/backend'
 import { PrinterMaintenanceLog } from '@/models/printers/printer-maintenance-log.model'
@@ -273,6 +274,8 @@ import { usePrinterFilters } from '@/shared/printer-filter.composable'
 import PrinterTagFilter from '@/components/Generic/Filters/PrinterTagFilter.vue'
 import PrinterTypeFilter from '@/components/Generic/Filters/PrinterTypeFilter.vue'
 import MaintenanceLogDetailsDialog from './MaintenanceLogDetailsDialog.vue'
+
+const { t } = useI18n()
 
 const printerStore = usePrinterStore()
 const floorStore = useFloorStore()
@@ -294,22 +297,22 @@ const allPrinters = computed(() => {
   return filterPrinters(printerStore.printers)
 })
 
-const statusOptions = [
-  { title: 'Active', value: 'active' },
-  { title: 'Completed', value: 'completed' }
-]
+const statusOptions = computed(() => [
+  { title: t('maintenanceLogs.active'), value: 'active' },
+  { title: t('maintenanceLogs.completed'), value: 'completed' }
+])
 
-const headers = [
-  { title: 'Status', key: 'completed', sortable: false, width: '120px' },
-  { title: 'Printer', key: 'printerName', sortable: false, width: '200px' },
-  { title: 'Cause', key: 'cause', sortable: false, width: '250px' },
-  { title: 'Parts Involved', key: 'partsInvolved', sortable: false, width: '200px' },
-  { title: 'Created', key: 'createdAt', sortable: false, width: '180px' },
-  { title: 'Created By', key: 'createdBy', sortable: false, width: '150px' },
-  { title: 'Completed', key: 'completedAt', sortable: false, width: '180px' },
-  { title: 'Completed By', key: 'completedBy', sortable: false, width: '150px' },
-  { title: 'Actions', key: 'actions', sortable: false, align: 'end' as const, width: '100px' }
-]
+const headers = computed(() => [
+  { title: t('maintenanceLogs.status'), key: 'completed', sortable: false, width: '120px' },
+  { title: t('printerControl.printer'), key: 'printerName', sortable: false, width: '200px' },
+  { title: t('maintenanceLogs.cause'), key: 'cause', sortable: false, width: '250px' },
+  { title: t('maintenanceDialog.parts'), key: 'partsInvolved', sortable: false, width: '200px' },
+  { title: t('files.details.created'), key: 'createdAt', sortable: false, width: '180px' },
+  { title: t('maintenanceLogs.createdBy'), key: 'createdBy', sortable: false, width: '150px' },
+  { title: t('maintenanceLogs.completed'), key: 'completedAt', sortable: false, width: '180px' },
+  { title: t('maintenanceLogs.completedBy'), key: 'completedBy', sortable: false, width: '150px' },
+  { title: t('printers.headers.actions'), key: 'actions', sortable: false, align: 'end' as const, width: '100px' }
+])
 
 // Methods
 async function loadLogs() {
@@ -364,7 +367,7 @@ async function completeLog(log: PrinterMaintenanceLog) {
 }
 
 async function deleteLog(log: PrinterMaintenanceLog) {
-  if (!confirm(`Are you sure you want to delete this maintenance log?`)) {
+  if (!confirm(t('maintenanceLogs.confirmDelete'))) {
     return
   }
 
@@ -377,9 +380,9 @@ async function deleteLog(log: PrinterMaintenanceLog) {
 }
 
 function getFloorName(printerId: number | null): string {
-  if (!printerId) return 'Unknown'
+  if (!printerId) return t('common.unknown')
   const floor = floorStore.floorOfPrinter(printerId)
-  return floor?.name || 'No floor assigned'
+  return floor?.name || t('printers.noFloor')
 }
 
 // Lifecycle

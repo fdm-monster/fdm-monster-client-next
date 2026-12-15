@@ -9,11 +9,14 @@
     :block="block"
   >
     <v-icon :class="iconOnly ? '' : 'mr-2'">discord</v-icon>
-    <span v-if="!iconOnly">{{ label }}</span>
+    <span v-if="!iconOnly">{{ label ?? t('actions.joinDiscord') }}</span>
   </v-btn>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
 interface Props {
   label?: string
   color?: string
@@ -24,7 +27,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  label: 'Join our Discord',
+  label: undefined,
   color: 'indigo',
   variant: 'elevated',
   size: 'default',

@@ -33,21 +33,21 @@
           >
             lock
           </v-icon>
-          <h3>Permission Denied</h3>
+          <h3>{{ t('permission.title') }}</h3>
         </v-card-title>
         <v-card-subtitle class="mt-1">
-          You do not have permission to access a specific resource on this page.
+          {{ t('permission.text') }}
         </v-card-subtitle>
 
         <v-card-text v-if="permissionProblems">
           <div v-if="permissionProblems.page">
-            Page:
+            {{ t('permission.page') }}:
             <strong>
               {{ permissionProblems?.page }}
             </strong>
           </div>
           <div v-if="permissionProblems.permissions">
-            Required permission(s):
+            {{ t('permission.required') }}:
             <strong
               v-for="perm of permissionProblems.permissions"
               :key="perm"
@@ -56,19 +56,19 @@
             </strong>
           </div>
           <div v-if="permissionProblems.roles">
-            Usable roles:
+            {{ t('permission.roles') }}:
             <strong>
               {{ permissionProblems.roles?.join(', ') }}
             </strong>
           </div>
           <div v-if="permissionProblems.url">
-            Problematic API path:
+            {{ t('permission.apiPath') }}:
             <strong>
               {{ permissionProblems.url }}
             </strong>
           </div>
           <div v-if="permissionProblems.error">
-            Error:
+            {{ t('errorState.error') }}:
             <strong>
               {{ permissionProblems.error }}
             </strong>
@@ -82,7 +82,7 @@
             variant="elevated"
           >
             <v-icon class="mr-2">home</v-icon>
-            Go home
+            {{ t('notFound.home') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -90,8 +90,11 @@
   </v-container>
 </template>
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+
+const { t } = useI18n()
 
 const route = useRoute()
 

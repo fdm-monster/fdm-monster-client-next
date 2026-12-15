@@ -10,7 +10,7 @@
         <div class="d-flex flex-column ga-2">
           <div class="d-flex align-center">
             <v-icon size="small" class="mr-2">badge</v-icon>
-            <span class="text-caption text-medium-emphasis mr-2">Name:</span>
+            <span class="text-caption text-medium-emphasis mr-2">{{ t('files.details.name') }}:</span>
             <span class="font-weight-medium">{{ printer.name }}</span>
           </div>
           <div class="d-flex align-center">
@@ -21,17 +21,17 @@
           <div class="d-flex align-center flex-wrap ga-2">
             <div class="d-flex align-center">
               <v-icon size="small" class="mr-2">dns</v-icon>
-              <span class="text-caption text-medium-emphasis mr-2">Host:</span>
+              <span class="text-caption text-medium-emphasis mr-2">{{ t('printers.details.host') }}:</span>
               <v-chip size="x-small" variant="tonal">{{ apiState }}</v-chip>
             </div>
             <div class="d-flex align-center">
               <v-icon size="small" class="mr-2">hub</v-icon>
-              <span class="text-caption text-medium-emphasis mr-2">Connection:</span>
+              <span class="text-caption text-medium-emphasis mr-2">{{ t('printers.details.connection') }}:</span>
               <v-chip size="x-small" variant="tonal">{{ socketState }}</v-chip>
             </div>
             <div class="d-flex align-center">
               <v-icon size="small" class="mr-2">print</v-icon>
-              <span class="text-caption text-medium-emphasis mr-2">Printer:</span>
+              <span class="text-caption text-medium-emphasis mr-2">{{ t('printerControl.printer') }}:</span>
               <v-chip size="x-small" variant="tonal">{{ printerTextState }}</v-chip>
             </div>
           </div>
@@ -45,10 +45,13 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { PrinterDto } from '@/models/printers/printer.model'
 import RefreshFilesAction from '@/components/Generic/Actions/RefreshFilesAction.vue'
 import { usePrinterStateStore } from '@/store/printer-state.store'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   printer?: PrinterDto

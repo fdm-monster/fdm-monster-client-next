@@ -1,18 +1,18 @@
 <template>
   <v-card>
     <v-card-text>
-      <SettingSection title="Manage Floors" :usecols="false">
+      <SettingSection :title="t('floors.title')" :usecols="false">
         <div class="mb-4 d-flex align-center ga-3">
           <v-btn
             color="primary"
             prepend-icon="add"
             @click="createFloor()"
           >
-            Create New Floor
+            {{ t('floors.create') }}
           </v-btn>
           <div class="text-caption text-medium-emphasis">
             <v-icon size="small" class="mr-1">drag_indicator</v-icon>
-            Drag floors to reorder them
+            {{ t('floors.dragHint') }}
           </div>
         </div>
 
@@ -36,7 +36,7 @@
                       <div>
                         <div class="text-subtitle-1 font-weight-medium">{{ floor.name }}</div>
                         <div class="text-caption text-medium-emphasis">
-                          Floor Order #{{ floor.order }} • {{ floor.printers.length }} printer(s) assigned
+                          {{ t('floors.orderAndCount', { order: floor.order, n: floor.printers.length }, floor.printers.length) }}
                         </div>
                       </div>
                     </div>
@@ -50,7 +50,7 @@
                   <v-col cols="6">
                     <v-text-field
                       :model-value="floor.name"
-                      label="Floor Name"
+                      :label="t('floorDialog.name')"
                       variant="outlined"
                       density="compact"
                       hide-details
@@ -60,7 +60,7 @@
                   <v-col cols="6">
                     <v-text-field
                       :model-value="floor.order"
-                      label="Floor Order"
+                      :label="t('floorDialog.order')"
                       type="number"
                       variant="outlined"
                       density="compact"
@@ -79,7 +79,7 @@
                   prepend-icon="grid_on"
                   @click="goToGridForFloor(floor.id)"
                 >
-                  Manage Printers on Grid
+                  {{ t('floors.managePrinters') }}
                 </v-btn>
               </div>
 
@@ -87,7 +87,7 @@
 
               <!-- Assigned printers -->
               <div v-if="floor.printers.length > 0" class="mb-3">
-                <div class="text-subtitle-2 mb-2">Assigned Printers:</div>
+                <div class="text-subtitle-2 mb-2">{{ t('floors.assigned') }}:</div>
                 <div class="d-flex flex-wrap ga-2">
                   <v-chip
                     v-for="printerPos in floor.printers"
@@ -105,7 +105,7 @@
                 </div>
               </div>
               <div v-else class="text-caption text-medium-emphasis mb-3">
-                No printers assigned to this floor yet.
+                {{ t('floors.noPrinters') }}
               </div>
 
               <!-- Delete floor -->
@@ -117,7 +117,7 @@
                 prepend-icon="delete"
                 @click="deleteFloor(floor.id)"
               >
-                Delete Floor
+                {{ t('floors.delete') }}
               </v-btn>
             </v-expansion-panel-text>
           </v-expansion-panel>
@@ -127,7 +127,7 @@
 
         <div v-if="!floors.length" class="text-center pa-8 text-medium-emphasis">
           <v-icon size="large" class="mb-2">layers_clear</v-icon>
-          <div>No floors created yet. Click "Create New Floor" to get started.</div>
+          <div>{{ t('floors.none') }}</div>
         </div>
       </SettingSection>
     </v-card-text>
@@ -135,6 +135,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Draggable from 'vuedraggable'
@@ -145,6 +146,8 @@ import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
 import { FloorDto } from '@/models/floors/floor.model'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const floorStore = useFloorStore()
@@ -168,7 +171,7 @@ const sortableFloors = computed({
 
 function getPrinterName(printerId: number) {
   const printer = printerStore.printers.find(p => p.id === printerId)
-  return printer?.name || `Printer ${printerId}`
+  return printer?.name || t('jobs.printerId', { id: printerId })
 }
 
 function goToGridForFloor(floorId: number) {
@@ -185,24 +188,24 @@ async function createFloor() {
 async function updateFloorName(floorId: number, name: string) {
   if (!name.trim()) return
   await floorStore.updateFloorName({ floorId, name: name.trim() })
-  snackbar.info('Floor name updated')
+  snackbar.info(t('floors.nameUpdated'))
 }
 
 async function updateFloorOrder(floorId: number, order: number) {
   if (!order || order < 0) return
   await floorStore.updateFloorOrder({ floorId, order })
-  snackbar.info('Floor order updated')
+  snackbar.info(t('floors.orderUpdated'))
 }
 
 async function deleteFloor(floorId: number) {
-  if (!confirm('Are you sure you want to delete this floor? Printers will not be deleted.')) return
+  if (!confirm(t('floors.confirmDelete'))) return
   await floorStore.deleteFloor(floorId)
-  snackbar.info('Floor deleted')
+  snackbar.info(t('floors.deleted'))
 }
 
 async function removePrinterFromFloor(floorId: number, printerId: number) {
   await floorStore.deletePrinterFromFloor({ floorId, printerId })
-  snackbar.info('Printer removed from floor')
+  snackbar.info(t('printers.removedFromFloor'))
 }
 
 async function onDragEnd(event: any) {
@@ -224,11 +227,11 @@ async function onDragEnd(event: any) {
   if (updates.length > 0) {
     try {
       await Promise.all(updates)
-      snackbar.info('Floor order updated')
+      snackbar.info(t('floors.orderUpdated'))
     } catch (error) {
       // Revert local state on error
       localFloors.value = [...floors.value]
-      snackbar.error('Failed to update floor order')
+      snackbar.error(t('floors.orderFailed'))
     }
   }
 }

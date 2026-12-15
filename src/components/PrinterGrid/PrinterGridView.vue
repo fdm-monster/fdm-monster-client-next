@@ -3,9 +3,9 @@
     <!-- Show empty state when no floors exist -->
     <v-card v-if="!floorStore.floors.length" class="ma-4 pa-8 text-center">
       <v-icon size="80" color="primary" class="mb-4">layers_clear</v-icon>
-      <h2 class="text-h5 mb-2">No Floors Yet</h2>
+      <h2 class="text-h5 mb-2">{{ t('grid.noFloors') }}</h2>
       <p class="text-body-1 text-medium-emphasis mb-6">
-        Create your first floor to start organizing your printers in a grid layout.
+        {{ t('grid.noFloorsHint') }}
       </p>
       <v-btn
         color="primary"
@@ -13,7 +13,7 @@
         prepend-icon="add"
         @click="createFirstFloor"
       >
-        Create First Floor
+        {{ t('grid.createFirstFloor') }}
       </v-btn>
     </v-card>
 
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFloorStore } from '@/store/floor.store'
@@ -37,6 +38,8 @@ import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import HomeToolbar from './HomeToolbar.vue'
 import UploadToolbar from './UploadToolbar.vue'
 import PrinterGrid from './PrinterGrid.vue'
+
+const { t } = useI18n()
 
 const route = useRoute()
 const floorStore = useFloorStore()

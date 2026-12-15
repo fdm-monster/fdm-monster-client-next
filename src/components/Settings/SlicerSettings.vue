@@ -2,32 +2,32 @@
   <v-card>
     <v-card-text>
       <SettingSection
-        title="PrusaSlicer Integration"
-        tooltip="Configure API key authentication for slicer file uploads. This allows PrusaSlicer and other slicers to upload files directly to FDM Monster."
+        :title="t('slicer.title')"
+        :tooltip="t('slicer.tooltip')"
         :usecols="false"
       >
         <v-alert color="info" variant="tonal" class="mb-4" density="compact">
           <div class="text-body-2">
-            <strong>Setup:</strong> Configure PrusaSlicer → <strong>Print Host</strong> with:
+            <strong>{{ t('slicer.setup') }}:</strong> {{ t('slicer.configure') }} → <strong>Print Host</strong>:
             <div class="mt-1 ml-2">
-              • Host Type: <strong>OctoPrint</strong><br>
+              • {{ t('slicer.hostType') }}: <strong>OctoPrint</strong><br>
               • Hostname: <strong>{{ serverUrl }}</strong><br>
-              • API Key: <em>(copy from below)</em>
+              • API Key: <em>({{ t('slicer.copyBelow') }})</em>
             </div>
           </div>
         </v-alert>
 
         <div class="d-flex flex-column">
-          <div class="text-subtitle-2 mb-2">Slicer API Key</div>
+          <div class="text-subtitle-2 mb-2">{{ t('slicer.apiKey') }}</div>
 
           <div v-if="isLoading" class="d-flex align-center">
             <v-progress-circular indeterminate size="24" width="3" class="mr-2" />
-            <span>Loading...</span>
+            <span>{{ t('common.loading') }}</span>
           </div>
 
           <div v-else-if="!slicerApiKey" class="d-flex flex-column align-center">
             <v-alert color="warning" variant="tonal" class="mb-4 text-center" density="compact">
-              No API key generated yet.
+              {{ t('slicer.none') }}
             </v-alert>
             <v-btn
               color="primary"
@@ -39,7 +39,7 @@
               class="px-8"
               style="min-width: 240px; max-width: 300px;"
             >
-              Generate API Key
+              {{ t('slicer.generate') }}
             </v-btn>
           </div>
 
@@ -60,7 +60,7 @@
                     variant="text"
                     size="small"
                     @click="showApiKey = !showApiKey"
-                    :title="showApiKey ? 'Hide' : 'Show'"
+                    :title="showApiKey ? t('common.hide') : t('common.show')"
                   >
                     <v-icon>{{ showApiKey ? 'visibility_off' : 'visibility' }}</v-icon>
                   </v-btn>
@@ -73,7 +73,7 @@
                 color="primary"
                 class="ml-2"
                 @click="copyApiKey"
-                :title="copied ? 'Copied!' : 'Copy to clipboard'"
+                :title="copied ? t('common.copied') : t('common.copyToClipboard')"
               >
                 <v-icon>{{ copied ? 'check' : 'content_copy' }}</v-icon>
               </v-btn>
@@ -87,7 +87,7 @@
                 @click="copyApiKey"
                 prepend-icon="content_copy"
               >
-                {{ copied ? 'Copied!' : 'Copy Key' }}
+                {{ copied ? t('common.copied') : t('slicer.copyKey') }}
               </v-btn>
 
               <v-btn
@@ -98,7 +98,7 @@
                 @click="confirmRegenerate"
                 prepend-icon="refresh"
               >
-                Regenerate Key
+                {{ t('slicer.regenerateKey') }}
               </v-btn>
 
               <v-btn
@@ -108,7 +108,7 @@
                 @click="confirmDelete"
                 prepend-icon="delete"
               >
-                Delete Key
+                {{ t('slicer.deleteKey') }}
               </v-btn>
             </div>
 
@@ -123,14 +123,14 @@
     <!-- Regenerate Confirmation Dialog -->
     <v-dialog v-model="showRegenerateDialog" max-width="450">
       <v-card>
-        <v-card-title>Regenerate API Key?</v-card-title>
+        <v-card-title>{{ t('slicer.regenerateTitle') }}</v-card-title>
         <v-card-text>
-          This will invalidate the current API key. You will need to update the key in your slicer settings.
+          {{ t('slicer.regenerateText') }}
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="showRegenerateDialog = false">Cancel</v-btn>
-          <v-btn color="warning" @click="regenerateApiKey">Regenerate</v-btn>
+          <v-btn variant="text" @click="showRegenerateDialog = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn color="warning" @click="regenerateApiKey">{{ t('slicer.regenerate') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -138,14 +138,14 @@
     <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="showDeleteDialog" max-width="450">
       <v-card>
-        <v-card-title>Delete API Key?</v-card-title>
+        <v-card-title>{{ t('slicer.deleteTitle') }}</v-card-title>
         <v-card-text>
-          This will disable API key authentication for slicer uploads. Slicers will no longer be able to upload files using this key.
+          {{ t('slicer.deleteText') }}
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn variant="text" @click="showDeleteDialog = false">Cancel</v-btn>
-          <v-btn color="error" @click="deleteApiKey">Delete</v-btn>
+          <v-btn variant="text" @click="showDeleteDialog = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn color="error" @click="deleteApiKey">{{ t('common.delete') }}</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -153,9 +153,12 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed, onMounted, ref } from 'vue'
 import { SettingsService } from '@/backend'
 import SettingSection from '@/components/Settings/Shared/SettingSection.vue'
+
+const { t } = useI18n()
 
 const slicerApiKey = ref<string | null>(null)
 const isLoading = ref(true)

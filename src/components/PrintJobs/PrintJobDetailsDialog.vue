@@ -3,7 +3,7 @@
     <v-card>
       <v-card-title class="d-flex align-center bg-primary text-on-primary">
         <v-icon class="mr-3">info</v-icon>
-        <span class="text-h6">Print Job Details</span>
+        <span class="text-h6">{{ t('jobDetails.title') }}</span>
         <v-spacer />
         <v-btn icon variant="text" @click="close" color="on-primary">
           <v-icon>close</v-icon>
@@ -16,19 +16,19 @@
         <v-tabs v-model="activeTab" bg-color="primary">
           <v-tab value="overview">
             <v-icon start>dashboard</v-icon>
-            Overview
+            {{ t('jobDetails.tabOverview') }}
           </v-tab>
           <v-tab value="metadata">
             <v-icon start>description</v-icon>
-            Metadata
+            {{ t('jobDetails.tabMetadata') }}
           </v-tab>
           <v-tab value="statistics">
             <v-icon start>bar_chart</v-icon>
-            Statistics
+            {{ t('jobDetails.tabStatistics') }}
           </v-tab>
           <v-tab value="raw">
             <v-icon start>code</v-icon>
-            Raw JSON
+            {{ t('jobDetails.tabJson') }}
           </v-tab>
         </v-tabs>
 
@@ -40,34 +40,34 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">info</v-icon>
-                  Basic Information
+                  {{ t('jobDetails.basicInfo') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Job ID</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.jobId') }}</div>
                       <div class="text-body-2 font-weight-medium">#{{ job?.id }}</div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Status</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.status') }}</div>
                       <v-chip :color="getStatusColor(job?.status)" size="small" class="mt-1">
-                        {{ job?.status }}
+                        {{ translateJobStatus(job?.status) }}
                       </v-chip>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">File Format</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.fileFormat') }}</div>
                       <v-chip size="small" class="mt-1" variant="outlined">
                         {{ job?.fileFormat?.toUpperCase() || 'Unknown' }}
                       </v-chip>
                     </v-col>
                     <v-col cols="12" md="6">
-                      <div class="text-caption text-medium-emphasis">Printer</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.printer') }}</div>
                       <div class="text-body-2 font-weight-medium">
-                        {{ job?.printerName || `Printer #${job?.printerId}` || 'Unknown' }}
+                        {{ job?.printerName || t('jobs.printerId', { id: job?.printerId }) }}
                       </div>
                     </v-col>
                     <v-col cols="12" md="6">
-                      <div class="text-caption text-medium-emphasis">File Name</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.fileName') }}</div>
                       <div class="text-body-2 font-weight-medium">{{ job?.fileName }}</div>
                     </v-col>
                   </v-row>
@@ -78,24 +78,24 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">schedule</v-icon>
-                  Timestamps
+                  {{ t('jobDetails.timestamps') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Created</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.created') }}</div>
                       <div class="text-body-2">{{ formatDate(job?.createdAt) }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Updated</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.updated') }}</div>
                       <div class="text-body-2">{{ formatDate(job?.updatedAt) }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Started</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.started') }}</div>
                       <div class="text-body-2">{{ formatDate(job?.startedAt) }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Ended</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.ended') }}</div>
                       <div class="text-body-2">{{ formatDate(job?.endedAt) }}</div>
                     </v-col>
                   </v-row>
@@ -106,12 +106,12 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">trending_up</v-icon>
-                  Progress & Duration
+                  {{ t('jobDetails.progressDuration') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="12" md="6">
-                      <div class="text-caption text-medium-emphasis mb-2">Progress</div>
+                      <div class="text-caption text-medium-emphasis mb-2">{{ t('jobDetails.progress') }}</div>
                       <v-progress-linear
                         v-if="job?.progress !== null"
                         :model-value="job?.progress"
@@ -128,13 +128,13 @@
                       <div v-else class="text-medium-emphasis">N/A</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Actual Duration</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.actualDuration') }}</div>
                       <div class="text-body-2 font-weight-medium">
                         {{ formatDuration(job?.statistics?.actualPrintTimeSeconds) }}
                       </div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Estimated Duration</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.estimatedDuration') }}</div>
                       <div class="text-body-2 font-weight-medium">
                         {{ formatDuration(job?.metadata?.gcodePrintTimeSeconds) }}
                       </div>
@@ -147,12 +147,12 @@
               <v-card variant="outlined" v-if="hasFilamentData">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">fitness_center</v-icon>
-                  Filament Usage
+                  {{ t('jobDetails.filamentUsage') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Used (Grams)</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.usedGrams') }}</div>
                       <div class="text-h6 text-green">
                         <template v-if="Array.isArray(job?.metadata?.filamentUsedGrams)">
                           <span v-for="(val, idx) in job.metadata.filamentUsedGrams" :key="idx">
@@ -165,7 +165,7 @@
                       </div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Filament Type</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.filamentType') }}</div>
                       <div class="text-body-2">
                         <template v-if="Array.isArray(job?.metadata?.filamentType)">
                           <v-chip v-for="(type, idx) in job.metadata.filamentType" :key="idx" size="small" variant="tonal" color="orange" class="mr-1 mb-1">
@@ -180,7 +180,7 @@
                       </div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Nozzle Ø</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.nozzleSize') }}</div>
                       <div class="text-body-2">
                         <template v-if="Array.isArray(job?.metadata?.nozzleDiameterMm)">
                           <v-chip v-for="(diam, idx) in job.metadata.nozzleDiameterMm" :key="idx" size="small" variant="tonal" color="blue-grey" class="mr-1 mb-1">
@@ -200,7 +200,7 @@
 
               <!-- Status Reason -->
               <v-alert v-if="job?.statusReason" type="warning" class="mt-4">
-                <strong>Status Reason:</strong> {{ job.statusReason }}
+                <strong>{{ t('jobDetails.statusReason') }}:</strong> {{ job.statusReason }}
               </v-alert>
             </div>
           </v-window-item>
@@ -212,20 +212,20 @@
               <v-card v-if="is3MFMultiPlate" variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 bg-info">
                   <v-icon start size="small">layers</v-icon>
-                  3MF Multi-Plate Information
+                  {{ t('jobDetails.multiPlateInfo') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="4">
-                      <div class="text-caption text-medium-emphasis">Total Plates</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.totalPlates') }}</div>
                       <div class="text-h6">{{ (job.metadata as any).totalPlates }}</div>
                     </v-col>
                     <v-col cols="4">
-                      <div class="text-caption text-medium-emphasis">Current Plate</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.currentPlate') }}</div>
                       <div class="text-h6">{{ (job.metadata as any).plateNumber }}</div>
                     </v-col>
                     <v-col cols="4">
-                      <div class="text-caption text-medium-emphasis">Source File</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.sourceFile') }}</div>
                       <div class="text-body-2">{{ (job.metadata as any).sourceFile }}</div>
                     </v-col>
                   </v-row>
@@ -239,20 +239,20 @@
                       <v-expansion-panel-title>
                         <div>
                           <v-icon start size="small">view_in_ar</v-icon>
-                          Plate {{ plate.plateNumber }}
+                          {{ t('jobDetails.plate', { n: plate.plateNumber }) }}
                           <v-chip size="x-small" class="ml-2" color="primary">
-                            {{ plate.objects?.length || 0 }} objects
+                            {{ t('jobDetails.objectCount', { n: plate.objects?.length || 0 }) }}
                           </v-chip>
                         </div>
                       </v-expansion-panel-title>
                       <v-expansion-panel-text>
                         <v-row dense>
                           <v-col cols="4">
-                            <div class="text-caption text-medium-emphasis">Print Time</div>
+                            <div class="text-caption text-medium-emphasis">{{ t('jobDetails.printTime') }}</div>
                             <div class="text-body-2">{{ formatDuration(plate.gcodePrintTimeSeconds) }}</div>
                           </v-col>
                           <v-col cols="4">
-                            <div class="text-caption text-medium-emphasis">Filament</div>
+                            <div class="text-caption text-medium-emphasis">{{ t('jobDetails.filament') }}</div>
                             <div class="text-body-2">
                               <template v-if="Array.isArray(plate.filamentUsedGrams)">
                                 <span v-for="(val, idx) in plate.filamentUsedGrams" :key="idx">
@@ -265,12 +265,12 @@
                             </div>
                           </v-col>
                           <v-col cols="4">
-                            <div class="text-caption text-medium-emphasis">Layers</div>
+                            <div class="text-caption text-medium-emphasis">{{ t('jobDetails.layers') }}</div>
                             <div class="text-body-2">{{ plate.totalLayers || 'N/A' }}</div>
                           </v-col>
                         </v-row>
                         <v-divider class="my-2" />
-                        <div class="text-caption text-medium-emphasis mb-1">Objects:</div>
+                        <div class="text-caption text-medium-emphasis mb-1">{{ t('jobDetails.objects') }}:</div>
                         <v-chip
                           v-for="(obj, objIdx) in plate.objects"
                           :key="objIdx"
@@ -289,28 +289,28 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">insert_drive_file</v-icon>
-                  File Information
+                  {{ t('files.details.fileInfo') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="12" md="8">
-                      <div class="text-caption text-medium-emphasis">File Name</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.fileName') }}</div>
                       <div class="text-body-2 font-weight-medium">{{ job.metadata.fileName }}</div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">File Size</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.fileSize') }}</div>
                       <div class="text-body-2">{{ formatFileSize(job.metadata.fileSize) }}</div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Format</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.format') }}</div>
                       <div class="text-body-2">{{ job.metadata.fileFormat?.toUpperCase() }}</div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Slicer</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.slicer') }}</div>
                       <div class="text-body-2">{{ job.metadata.slicerVersion || 'Unknown' }}</div>
                     </v-col>
                     <v-col cols="6" md="4">
-                      <div class="text-caption text-medium-emphasis">Printer Model</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.printerModel') }}</div>
                       <div class="text-body-2">{{ job.metadata.printerModel || 'Unknown' }}</div>
                     </v-col>
                   </v-row>
@@ -321,40 +321,40 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">settings</v-icon>
-                  Print Settings
+                  {{ t('jobDetails.printSettings') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Layer Height</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.layerHeight') }}</div>
                       <div class="text-body-2">{{ job.metadata.layerHeight || 'N/A' }}mm</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">First Layer Height</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.firstLayerHeight') }}</div>
                       <div class="text-body-2">{{ job.metadata.firstLayerHeight || 'N/A' }}mm</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Bed Temp</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.bedTemp') }}</div>
                       <div class="text-body-2">{{ job.metadata.bedTemperature || 'N/A' }}°C</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Nozzle Temp</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.nozzleTemp') }}</div>
                       <div class="text-body-2">{{ job.metadata.nozzleTemperature || 'N/A' }}°C</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Fill Density</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.fillDensity') }}</div>
                       <div class="text-body-2">{{ job.metadata.fillDensity || 'N/A' }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Total Layers</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.totalLayers') }}</div>
                       <div class="text-body-2">{{ job.metadata.totalLayers || 'N/A' }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Max Layer Z</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.maxLayerZ') }}</div>
                       <div class="text-body-2">{{ job.metadata.maxLayerZ || 'N/A' }}mm</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Nozzle Diameter</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.nozzleDiameter') }}</div>
                       <div class="text-body-2">
                         <template v-if="Array.isArray(job.metadata.nozzleDiameterMm)">
                           <v-chip v-for="(diam, idx) in job.metadata.nozzleDiameterMm" :key="idx" size="small" variant="tonal" color="blue-grey" class="mr-1 mb-1">
@@ -376,20 +376,20 @@
               <v-card variant="outlined">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">fiber_manual_record</v-icon>
-                  Filament Details
+                  {{ t('jobDetails.filamentDetails') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Filament Diameter</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.filamentDiameter') }}</div>
                       <div class="text-body-2">{{ job.metadata.filamentDiameterMm || 'N/A' }}mm</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Filament Density</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.filamentDensity') }}</div>
                       <div class="text-body-2">{{ job.metadata.filamentDensityGramsCm3 || 'N/A' }}g/cm³</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Filament Type</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.filamentType') }}</div>
                       <div class="text-body-2">
                         <template v-if="Array.isArray(job.metadata.filamentType)">
                           <v-chip v-for="(type, idx) in job.metadata.filamentType" :key="idx" size="small" variant="tonal" color="orange" class="mr-1 mb-1">
@@ -404,14 +404,14 @@
                       </div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Total Used</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.totalUsed') }}</div>
                       <div class="text-body-2">{{ job.metadata.totalFilamentUsedGrams || 'N/A' }}g</div>
                     </v-col>
                   </v-row>
                 </v-card-text>
               </v-card>
             </div>
-            <v-alert v-else type="info">No metadata available for this job.</v-alert>
+            <v-alert v-else type="info">{{ t('jobDetails.noMetadata') }}</v-alert>
           </v-window-item>
 
           <!-- Statistics Tab -->
@@ -420,26 +420,26 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">timer</v-icon>
-                  Time Statistics
+                  {{ t('jobDetails.timeStatistics') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Started At</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.startedAt') }}</div>
                       <div class="text-body-2">{{ formatDate(job.statistics.startedAt) }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Ended At</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.endedAt') }}</div>
                       <div class="text-body-2">{{ formatDate(job.statistics.endedAt) }}</div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Actual Print Time</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.actualPrintTime') }}</div>
                       <div class="text-body-2 font-weight-bold">
                         {{ formatDuration(job.statistics.actualPrintTimeSeconds) }}
                       </div>
                     </v-col>
                     <v-col cols="6" md="3">
-                      <div class="text-caption text-medium-emphasis">Progress</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.progress') }}</div>
                       <div class="text-body-2">{{ job.statistics.progress || 0 }}%</div>
                     </v-col>
                   </v-row>
@@ -449,16 +449,16 @@
               <v-card variant="outlined" class="mb-4">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">layers</v-icon>
-                  Layer Information
+                  {{ t('jobDetails.layerInfo') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="6">
-                      <div class="text-caption text-medium-emphasis">Current Layer</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.currentLayer') }}</div>
                       <div class="text-h6">{{ job.statistics.currentLayer || 'N/A' }}</div>
                     </v-col>
                     <v-col cols="6">
-                      <div class="text-caption text-medium-emphasis">Total Layers</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.totalLayers') }}</div>
                       <div class="text-h6">{{ job.statistics.totalLayers || 'N/A' }}</div>
                     </v-col>
                     <v-col cols="12" v-if="job.statistics.currentLayer && job.statistics.totalLayers">
@@ -482,12 +482,12 @@
               <v-card variant="outlined" v-if="job.statistics.toolChanges">
                 <v-card-title class="text-subtitle-1 section-header">
                   <v-icon start size="small">build</v-icon>
-                  Multi-Tool Information
+                  {{ t('jobDetails.multiTool') }}
                 </v-card-title>
                 <v-card-text>
                   <v-row dense>
                     <v-col cols="12">
-                      <div class="text-caption text-medium-emphasis">Tool Changes</div>
+                      <div class="text-caption text-medium-emphasis">{{ t('jobDetails.toolChanges') }}</div>
                       <div class="text-h6">{{ job.statistics.toolChanges }}</div>
                     </v-col>
                   </v-row>
@@ -495,14 +495,14 @@
               </v-card>
 
               <v-alert v-if="job.statistics.failureReason" type="error" class="mt-4">
-                <div class="text-subtitle-2 mb-1">Failure Reason</div>
+                <div class="text-subtitle-2 mb-1">{{ t('jobDetails.failureReason') }}</div>
                 <div>{{ job.statistics.failureReason }}</div>
                 <div v-if="job.statistics.failureTime" class="text-caption mt-2">
-                  Failed at: {{ formatDate(job.statistics.failureTime) }}
+                  {{ t('jobDetails.failedAt') }}: {{ formatDate(job.statistics.failureTime) }}
                 </div>
               </v-alert>
             </div>
-            <v-alert v-else type="info">No statistics available for this job.</v-alert>
+            <v-alert v-else type="info">{{ t('jobDetails.noStatistics') }}</v-alert>
           </v-window-item>
 
           <!-- Raw JSON Tab -->
@@ -511,7 +511,7 @@
               <v-card-text>
                 <div class="d-flex justify-end mb-2">
                   <v-btn size="small" @click="copyToClipboard" prepend-icon="content_copy">
-                    Copy JSON
+                    {{ t('jobDetails.copyJson') }}
                   </v-btn>
                 </div>
                 <pre class="json-viewer">{{ formattedJson }}</pre>
@@ -532,9 +532,9 @@
           :loading="reAnalyzing"
           @click="handleReAnalyze"
         >
-          Re-Analyze Job
+          {{ t('jobDetails.reAnalyze') }}
           <v-tooltip activator="parent" location="top">
-            Trigger re-analysis of this print job to extract updated metadata from the file
+            {{ t('jobDetails.reAnalyzeHint') }}
           </v-tooltip>
         </v-btn>
 
@@ -546,14 +546,14 @@
           :loading="deleting"
           @click="handleDeleteClick"
         >
-          Delete Job
+          {{ t('jobs.delete') }}
           <v-tooltip activator="parent" location="top">
-            Permanently delete this print job
+            {{ t('jobDetails.deleteHint') }}
           </v-tooltip>
         </v-btn>
 
         <v-spacer />
-        <v-btn color="primary" variant="elevated" @click="close">Close</v-btn>
+        <v-btn color="primary" variant="elevated" @click="close">{{ t('common.close') }}</v-btn>
       </v-card-actions>
     </v-card>
 
@@ -562,18 +562,18 @@
       <v-card>
         <v-card-title class="d-flex align-center bg-error text-on-error">
           <v-icon class="mr-3">warning</v-icon>
-          <span>Delete Print Job?</span>
+          <span>{{ t('jobs.confirmDeleteTitle') }}</span>
         </v-card-title>
 
         <v-card-text class="pt-4">
           <p class="text-body-1 mb-2">
-            Are you sure you want to delete this print job?
+            {{ t('jobs.confirmDelete') }}
           </p>
           <v-alert type="info" density="compact" class="mb-2">
-            <strong>Job:</strong> {{ job?.fileName }}
+            <strong>{{ t('jobs.job') }}:</strong> {{ job?.fileName }}
           </v-alert>
           <p class="text-body-2 text-medium-emphasis">
-            This action cannot be undone. All job data and metadata will be permanently removed.
+            {{ t('jobs.deleteWarning') }}
           </p>
         </v-card-text>
 
@@ -586,7 +586,7 @@
             @click="handleDeleteCancel"
             :disabled="deleting"
           >
-            Cancel
+            {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="error"
@@ -594,7 +594,7 @@
             @click="handleDeleteConfirm"
             :loading="deleting"
           >
-            Delete Job
+            {{ t('jobs.delete') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -603,6 +603,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import type { PrintJobDto } from '@/backend/print-job.service'
 import { PrintJobService } from '@/backend/print-job.service'
@@ -611,6 +612,9 @@ import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { formatFileSize } from "@/utils/file-size.util";
 import { formatDate, formatDuration } from "@/utils/date-time.utils";
+import { translateJobStatus } from '@/shared/job-status.i18n'
+
+const { t } = useI18n()
 
 const jobDetailsDialog = useDialog(DialogName.PrintJobDetailsDialog)
 const { info, error } = useSnackbar()
@@ -633,8 +637,8 @@ watch(() => context.value?.jobId, async (jobId) => {
       job.value = await PrintJobService.getJob(jobId)
     } catch (err: any) {
       error(
-        'Failed to Load Job',
-        err?.response?.data?.message || err?.message || 'Could not load job details'
+        t('jobDetails.loadFailedTitle'),
+        err?.response?.data?.message || err?.message || t('jobDetails.loadFailed')
       )
       jobDetailsDialog.closeDialog()
     } finally {
@@ -690,15 +694,15 @@ const handleReAnalyze = async () => {
     job.value = await PrintJobService.reAnalyzeJob(job.value.id)
 
     info(
-      'Job Re-Analysis Started',
-      `Re-analysis triggered for "${job.value.fileName}". The job will be analyzed in the background.`,
+      t('jobs.msg.reAnalyzeTitle'),
+      t('jobs.msg.reAnalyze', { name: job.value.fileName }),
       5000
     )
   } catch (err: any) {
     console.error('Failed to re-analyze job:', err)
     error(
-      'Re-Analysis Failed',
-      err?.response?.data?.message || err?.message || 'Failed to trigger job re-analysis. Please try again.'
+      t('jobs.msg.reAnalyzeFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.reAnalyzeFailed')
     )
   } finally {
     reAnalyzing.value = false
@@ -717,8 +721,8 @@ const handleDeleteConfirm = async () => {
     await PrintJobService.deleteJob(job.value.id)
 
     info(
-      'Job Deleted',
-      `Successfully deleted job "${job.value.fileName}".`,
+      t('jobs.msg.deletedTitle'),
+      t('jobs.msg.deleted', { name: job.value.fileName }),
       3000
     )
 
@@ -727,8 +731,8 @@ const handleDeleteConfirm = async () => {
   } catch (err: any) {
     console.error('Failed to delete job:', err)
     error(
-      'Delete Failed',
-      err?.response?.data?.message || err?.message || 'Failed to delete job. Please try again.'
+      t('jobs.msg.deleteFailedTitle'),
+      err?.response?.data?.message || err?.message || t('jobs.msg.deleteFailed')
     )
   } finally {
     deleting.value = false

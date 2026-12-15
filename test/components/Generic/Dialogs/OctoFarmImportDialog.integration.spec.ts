@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { i18n } from '@/plugins/i18n'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import OctoFarmImportDialog from '@/components/Generic/Dialogs/OctoFarmImportDialog.vue'
 import { createPinia } from 'pinia'
@@ -53,7 +54,7 @@ describe('OctoFarm Import Dialog', () => {
             VStepperVerticalItem,
             VStepperVertical
           }
-        }), createPinia()]
+        }), createPinia(), i18n]
       }
     })
   })

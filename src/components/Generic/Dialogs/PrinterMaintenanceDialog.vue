@@ -8,7 +8,7 @@
       <v-card-title class="d-flex align-center py-3 px-4 bg-warning">
         <v-icon class="mr-2" size="large">build_circle</v-icon>
         <div>
-          <div class="text-h6">Create Maintenance Log</div>
+          <div class="text-h6">{{ t('maintenanceDialog.title') }}</div>
           <div class="text-caption">{{ printer?.name }}</div>
         </div>
         <v-spacer />
@@ -26,13 +26,13 @@
         <div class="mb-4">
           <div class="text-subtitle-1 font-weight-bold mb-2">
             <v-icon class="mr-1" color="warning">warning</v-icon>
-            What's the issue?
+            {{ t('maintenanceDialog.whatIssue') }}
           </div>
 
           <v-select
             v-model="selectedQuickItems"
             :items="quickItems"
-            label="Quick select common issues"
+            :label="t('maintenanceDialog.quickSelect')"
             prepend-inner-icon="category"
             variant="outlined"
             density="comfortable"
@@ -40,7 +40,7 @@
             chips
             closable-chips
             clearable
-            hint="Select one or more common issues"
+            :hint="t('maintenanceDialog.quickSelectHint')"
             persistent-hint
             @update:model-value="updateCauseFromSelection()"
           >
@@ -62,13 +62,13 @@
         <div class="mb-4">
           <v-textarea
             v-model="formData.cause"
-            label="Describe the cause *"
+            :label="t('maintenanceDialog.cause') + ' *'"
             prepend-inner-icon="description"
             variant="outlined"
             rows="2"
             auto-grow
-            placeholder="E.g., Nozzle clogged during print, bed leveling issues"
-            hint="Brief description of what caused the maintenance"
+            :placeholder="t('maintenanceDialog.causePlaceholder')"
+            :hint="t('maintenanceDialog.causeHint')"
             persistent-hint
           />
         </div>
@@ -79,13 +79,13 @@
         <div class="mb-4">
           <div class="text-subtitle-1 font-weight-bold mb-2">
             <v-icon class="mr-1" color="info">build</v-icon>
-            Parts Involved
+            {{ t('maintenanceDialog.parts') }}
           </div>
 
           <v-combobox
             v-model="formData.partsInvolved"
             :items="commonParts"
-            label="Select or add parts"
+            :label="t('maintenanceDialog.partsLabel')"
             prepend-inner-icon="inventory_2"
             variant="outlined"
             density="comfortable"
@@ -93,7 +93,7 @@
             chips
             closable-chips
             clearable
-            hint="Select from common parts or type to add custom parts"
+            :hint="t('maintenanceDialog.partsHint')"
             persistent-hint
           >
             <template #chip="{ item, props }">
@@ -117,18 +117,18 @@
         <div>
           <div class="text-subtitle-1 font-weight-bold mb-2">
             <v-icon class="mr-1" color="secondary">note</v-icon>
-            Additional Notes
+            {{ t('maintenanceDialog.notes') }}
           </div>
 
           <v-textarea
             v-model="formData.notes"
-            label="Any additional information"
+            :label="t('maintenanceDialog.notesLabel')"
             prepend-inner-icon="notes"
             variant="outlined"
             rows="3"
             auto-grow
-            placeholder="Add any extra details, observations, or steps taken..."
-            hint="Optional: Additional context or troubleshooting steps"
+            :placeholder="t('maintenanceDialog.notesPlaceholder')"
+            :hint="t('maintenanceDialog.notesHint')"
             persistent-hint
           />
         </div>
@@ -143,7 +143,7 @@
           <template #prepend>
             <v-icon>info</v-icon>
           </template>
-          This will disable the printer and create a maintenance log. The printer will remain disabled until the maintenance is marked as completed.
+          {{ t('maintenanceDialog.warning') }}
         </v-alert>
       </v-card-text>
 
@@ -155,7 +155,7 @@
           variant="text"
           @click="closeDialog()"
         >
-          Cancel
+          {{ t('common.cancel') }}
         </v-btn>
         <v-btn
           color="warning"
@@ -164,7 +164,7 @@
           :disabled="!formData.cause"
           @click="submit()"
         >
-          Create Maintenance Log
+          {{ t('maintenanceDialog.title') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -172,60 +172,64 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { PrinterMaintenanceLogService } from '@/backend/printer-maintenance-log.service'
 import { usePrinterStore } from '@/store/printer.store'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { useDialog } from '@/shared/dialog.composable'
 
-const selectedQuickItems = ref<string[]>([])
-const quickItems = [
-  'Nozzle Clog',
-  'Bed Leveling',
-  'Thermal Runaway',
-  'Maxtemp Error',
-  'Mintemp Nozzle',
-  'Mintemp Heatbed',
-  'Preheat Error',
-  'Bed Thermal Runaway',
-  'Blob',
-  'Cable Issue',
-  'Fan Failure',
-  'Extruder Issue',
-  'Axis Problem',
-  'Thermistor Fault',
-  'Motherboard',
-  'Broken Part',
-  'Scheduled Maintenance',
-  'Cleaning Required',
-  'Other'
-]
+const { t } = useI18n()
 
-const commonParts = [
-  'Nozzle',
-  'Hotend',
-  'Heatbed',
-  'Thermistor (Nozzle)',
-  'Thermistor (Heatbed)',
-  'Heater Cartridge',
-  'Fan (Hotend)',
-  'Fan (Part Cooling)',
-  'Fan (Board)',
-  'Extruder',
-  'Bowden Tube',
-  'Build Plate',
-  'Belt (X-Axis)',
-  'Belt (Y-Axis)',
-  'Lead Screw',
-  'Stepper Motor',
-  'Power Supply',
-  'Motherboard',
-  'LCD Screen',
-  'USB Cable',
-  'Filament Sensor',
-  'BLTouch/Probe',
-  'Endstop Switch'
-]
+const selectedQuickItems = ref<string[]>([])
+// Presets are written into the log in the language of whoever creates it
+const quickItems = computed(() => [
+  t('maintenanceDialog.issues.nozzleClog'),
+  t('maintenanceDialog.issues.bedLeveling'),
+  t('maintenanceDialog.issues.thermalRunaway'),
+  t('maintenanceDialog.issues.maxtempError'),
+  t('maintenanceDialog.issues.mintempNozzle'),
+  t('maintenanceDialog.issues.mintempHeatbed'),
+  t('maintenanceDialog.issues.preheatError'),
+  t('maintenanceDialog.issues.bedThermalRunaway'),
+  t('maintenanceDialog.issues.blob'),
+  t('maintenanceDialog.issues.cableIssue'),
+  t('maintenanceDialog.issues.fanFailure'),
+  t('maintenanceDialog.issues.extruderIssue'),
+  t('maintenanceDialog.issues.axisProblem'),
+  t('maintenanceDialog.issues.thermistorFault'),
+  t('maintenanceDialog.issues.motherboard'),
+  t('maintenanceDialog.issues.brokenPart'),
+  t('maintenanceDialog.issues.scheduledMaintenance'),
+  t('maintenanceDialog.issues.cleaningRequired'),
+  t('maintenanceDialog.issues.other')
+])
+
+const commonParts = computed(() => [
+  t('maintenanceDialog.partsList.nozzle'),
+  t('maintenanceDialog.partsList.hotend'),
+  t('maintenanceDialog.partsList.heatbed'),
+  t('maintenanceDialog.partsList.thermistorNozzle'),
+  t('maintenanceDialog.partsList.thermistorHeatbed'),
+  t('maintenanceDialog.partsList.heaterCartridge'),
+  t('maintenanceDialog.partsList.fanHotend'),
+  t('maintenanceDialog.partsList.fanPartCooling'),
+  t('maintenanceDialog.partsList.fanBoard'),
+  t('maintenanceDialog.partsList.extruder'),
+  t('maintenanceDialog.partsList.bowdenTube'),
+  t('maintenanceDialog.partsList.buildPlate'),
+  t('maintenanceDialog.partsList.beltXAxis'),
+  t('maintenanceDialog.partsList.beltYAxis'),
+  t('maintenanceDialog.partsList.leadScrew'),
+  t('maintenanceDialog.partsList.stepperMotor'),
+  t('maintenanceDialog.partsList.powerSupply'),
+  t('maintenanceDialog.partsList.motherboard'),
+  t('maintenanceDialog.partsList.lcdScreen'),
+  t('maintenanceDialog.partsList.usbCable'),
+  t('maintenanceDialog.partsList.filamentSensor'),
+  t('maintenanceDialog.partsList.bltouchProbe'),
+  t('maintenanceDialog.partsList.endstopSwitch')
+])
 
 const formData = ref<{
   cause?: string

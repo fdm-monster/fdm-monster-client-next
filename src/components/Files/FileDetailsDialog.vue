@@ -7,7 +7,7 @@
     <v-card v-if="file">
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">description</v-icon>
-        File Details
+        {{ t('files.details.title') }}
         <v-spacer />
         <v-btn
           icon="close"
@@ -22,28 +22,28 @@
             cols="12"
             md="6"
           >
-            <h3 class="text-h6 mb-3">File Information</h3>
+            <h3 class="text-h6 mb-3">{{ t('files.details.fileInfo') }}</h3>
             <div class="mb-2">
-              <strong>Name:</strong>
+              <strong>{{ t('files.details.name') }}:</strong>
               {{ file.metadata?._originalFileName || file.fileName }}
             </div>
             <div class="mb-2">
-              <strong>Format:</strong>
+              <strong>{{ t('files.details.format') }}:</strong>
               {{ file.fileFormat.toUpperCase() }}
             </div>
             <div class="mb-2">
-              <strong>Size:</strong>
+              <strong>{{ t('files.details.size') }}:</strong>
               {{ formatFileSize(file.fileSize) }}
             </div>
             <div class="mb-2">
-              <strong>Hash:</strong> <code>{{ file.fileHash }}</code>
+              <strong>{{ t('files.details.hash') }}:</strong> <code>{{ file.fileHash }}</code>
             </div>
             <div class="mb-2">
-              <strong>Storage ID:</strong>
+              <strong>{{ t('files.details.storageId') }}:</strong>
               <code>{{ file.fileStorageId }}</code>
             </div>
             <div class="mb-2">
-              <strong>Created:</strong>
+              <strong>{{ t('files.details.created') }}:</strong>
               {{ formatDate(file.createdAt) }}
             </div>
           </v-col>
@@ -52,41 +52,41 @@
             cols="12"
             md="6"
           >
-            <h3 class="text-h6 mb-3">Print Metadata</h3>
+            <h3 class="text-h6 mb-3">{{ t('files.details.printMetadata') }}</h3>
             <div v-if="file.metadata">
               <div
                 v-if="file.metadata.gcodePrintTimeSeconds"
                 class="mb-2"
               >
-                <strong>Print Time:</strong>
+                <strong>{{ t('files.details.printTime') }}:</strong>
                 {{ formatDuration(file.metadata.gcodePrintTimeSeconds) }}
               </div>
               <div
                 v-if="file.metadata.filamentUsedGrams"
                 class="mb-2"
               >
-                <strong>Filament:</strong>
+                <strong>{{ t('files.details.filament') }}:</strong>
                 {{ file.metadata.filamentUsedGrams.toFixed(1) }}g
               </div>
               <div
                 v-if="file.metadata.nozzleDiameterMm"
                 class="mb-2"
               >
-                <strong>Nozzle Diameter:</strong>
+                <strong>{{ t('files.details.nozzleDiameter') }}:</strong>
                 {{ file.metadata.nozzleDiameterMm }}mm
               </div>
               <div
                 v-if="file.metadata.layerHeight"
                 class="mb-2"
               >
-                <strong>Layer Height:</strong>
+                <strong>{{ t('files.details.layerHeight') }}:</strong>
                 {{ file.metadata.layerHeight }}mm
               </div>
               <div
                 v-if="file.metadata.totalLayers"
                 class="mb-2"
               >
-                <strong>Total Layers:</strong>
+                <strong>{{ t('files.details.totalLayers') }}:</strong>
                 {{ file.metadata.totalLayers }}
               </div>
             </div>
@@ -94,7 +94,7 @@
               v-else
               class="text-medium-emphasis"
             >
-              No metadata available
+              {{ t('files.details.noMetadata') }}
             </div>
           </v-col>
 
@@ -103,7 +103,7 @@
             cols="12"
           >
             <h3 class="text-h6 mb-3">
-              Thumbnails ({{ file.thumbnails.length }})
+              {{ t('files.details.thumbnails', { n: file.thumbnails.length }) }}
             </h3>
             <div class="d-flex flex-wrap ga-2">
               <v-img
@@ -127,7 +127,7 @@
           variant="text"
           @click="$emit('update:modelValue', false)"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -135,6 +135,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import type { FileMetadata } from '@/backend/file-storage.service'
 import { FileStorageService } from '@/backend/file-storage.service'
@@ -150,6 +151,8 @@ type Emits = (e: 'update:modelValue', value: boolean) => void
 
 defineProps<Props>()
 defineEmits<Emits>()
+
+const { t } = useI18n()
 
 const thumbnailCache = ref<Map<string, string>>(new Map())
 

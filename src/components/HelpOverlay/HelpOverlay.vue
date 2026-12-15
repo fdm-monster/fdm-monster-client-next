@@ -16,10 +16,10 @@
             v-bind="{ ...dialogActivatorProps, ...tooltipProps }"
           >
             <v-icon icon="mdi:mdi-help"></v-icon>
-            <span class="d-none d-lg-inline ml-2">help</span>
+            <span class="d-none d-lg-inline ml-2">{{ t('help.button') }}</span>
           </v-btn>
         </template>
-        <span> Load the online documentation webpage </span>
+        <span> {{ t('help.tooltip') }} </span>
       </v-tooltip>
     </template>
 
@@ -40,7 +40,7 @@
             @click="isActive.value = false"
           >
             <v-icon class="mr-2">close</v-icon>
-            Close help
+            {{ t('help.close') }}
           </v-btn>
         </v-toolbar>
 
@@ -55,5 +55,8 @@
   </v-dialog>
 </template>
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
 const isOpened = ref(false)
 </script>

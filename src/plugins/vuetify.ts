@@ -11,11 +11,18 @@ import 'vuetify/styles'
 import { aliases, md } from 'vuetify/iconsets/md'
 import { mdi } from "vuetify/iconsets/mdi";
 import { createVuetify } from 'vuetify'
+import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n'
+import { useI18n } from 'vue-i18n'
+import { i18n } from '@/plugins/i18n'
 import { VStepperVertical, VStepperVerticalItem } from "vuetify/labs/components";
 import discordIcon from "@/assets/Discord-Symbol-Blurple.svg"
 
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export const vuetify = createVuetify({
+  // Vuetify's own texts (tables, pagination, pickers) follow the vue-i18n language
+  locale: {
+    adapter: createVueI18nAdapter({ i18n, useI18n })
+  },
   theme: {
     defaultTheme: 'dark',
     themes: {

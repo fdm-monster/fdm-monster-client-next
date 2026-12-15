@@ -8,11 +8,11 @@
     <v-card>
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">label</v-icon>
-        Manage Tags
+        {{ t('printers.manageTags') }}
       </v-card-title>
       <v-card-text>
         <div class="mb-4">
-          <div class="text-subtitle-2 mb-2">Available Tags:</div>
+          <div class="text-subtitle-2 mb-2">{{ t('tags.available') }}:</div>
 
           <!-- Tag chips display -->
           <div class="d-flex flex-wrap ga-2">
@@ -34,14 +34,14 @@
               disabled
               size="small"
             >
-              No tags yet
+              {{ t('tags.none') }}
             </v-chip>
           </div>
         </div>
 
         <!-- Edit mode - full width when active -->
         <v-card v-if="editingTagId !== null" variant="elevated" elevation="10" color="secondary" class="mb-3 pa-3">
-          <div class="text-caption mb-2">Editing Tag:</div>
+          <div class="text-caption mb-2">{{ t('tags.editing') }}:</div>
           <div class="mb-3">
             <v-text-field
               v-model="editingTagName"
@@ -49,14 +49,14 @@
               variant="outlined"
               hide-details
               autofocus
-              label="Tag Name"
-              placeholder="Enter tag name"
+              :label="t('tags.name')"
+              :placeholder="t('tags.namePlaceholder')"
               @keyup.enter="updateTagName(editingTagId)"
               @keyup.escape="cancelEditingTag()"
             />
           </div>
           <div class="mb-3">
-            <div class="text-caption mb-2">Tag Color:</div>
+            <div class="text-caption mb-2">{{ t('tags.color') }}:</div>
             <v-color-picker
               v-model="editingTagColor"
               :swatches="colorSwatches"
@@ -71,14 +71,14 @@
               prepend-icon="check"
               @click="updateTagName(editingTagId)"
             >
-              Save
+              {{ t('common.save') }}
             </v-btn>
             <v-btn
               variant="outlined"
               prepend-icon="close"
               @click="cancelEditingTag()"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </v-btn>
           </div>
         </v-card>
@@ -86,11 +86,11 @@
         <v-divider class="my-4"/>
 
         <div>
-          <div class="text-subtitle-2 mb-2">Create New Tag:</div>
+          <div class="text-subtitle-2 mb-2">{{ t('tags.createNew') }}:</div>
           <v-text-field
             v-model="newTagName"
-            label="Tag Name"
-            placeholder="Enter tag name"
+            :label="t('tags.name')"
+            :placeholder="t('tags.namePlaceholder')"
             density="compact"
             variant="outlined"
             hide-details
@@ -98,7 +98,7 @@
             @keyup.enter="createTag()"
           />
           <div class="mb-3">
-            <div class="text-caption mb-2">Tag Color:</div>
+            <div class="text-caption mb-2">{{ t('tags.color') }}:</div>
             <v-color-picker
               v-model="newTagColor"
               :swatches="colorSwatches"
@@ -113,19 +113,20 @@
             prepend-icon="add"
             @click="createTag()"
           >
-            Create Tag
+            {{ t('tags.create') }}
           </v-btn>
         </div>
       </v-card-text>
       <v-card-actions>
         <v-spacer/>
-        <v-btn @click="closeDialog()">Close</v-btn>
+        <v-btn @click="closeDialog()">{{ t('common.close') }}</v-btn>
       </v-card-actions>
     </v-card>
   </BaseDialog>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
@@ -134,6 +135,8 @@ import { PrinterTagService, TagWithPrintersDto } from '@/backend/printer-tag.ser
 import BaseDialog from '@/components/Generic/Dialogs/BaseDialog.vue'
 import { useInvalidatePrinterTags } from '@/queries/printer-tags.query'
 import { DEFAULT_TAG_COLOR } from '@/shared/tag.constants'
+
+const { t } = useI18n()
 
 const dialog = useDialog(DialogName.ManageTagsDialog)
 const invalidatePrinterTags = useInvalidatePrinterTags()
@@ -178,7 +181,7 @@ const loadTags = async () => {
 
 const createTag = async () => {
   if (!newTagName.value?.trim()?.length) {
-    snackbar.error('Please set a non-empty tag name')
+    snackbar.error(t('tags.emptyName'))
     return
   }
 
@@ -190,13 +193,13 @@ const createTag = async () => {
 
   newTagName.value = ''
   newTagColor.value = DEFAULT_TAG_COLOR
-  snackbar.info('Created tag')
+  snackbar.info(t('tags.created'))
 }
 
 const deleteTag = async (tagId: number) => {
   const existingTag = tagsWithPrinters.value.find((g) => g.id === tagId)
   if (!existingTag) {
-    snackbar.error('Tag was not found, please reload the page')
+    snackbar.error(t('tags.notFound'))
     return
   }
 
@@ -204,7 +207,7 @@ const deleteTag = async (tagId: number) => {
   if (
     printerCount > 0 &&
     !confirm(
-      `This tag contains ${printerCount} printers, are you sure to delete it?`
+      t('tags.confirmDelete', { n: printerCount })
     )
   ) {
     return
@@ -216,7 +219,7 @@ const deleteTag = async (tagId: number) => {
   // Invalidate queries to refresh data in other components
   await invalidatePrinterTags()
 
-  snackbar.info('Deleted tag')
+  snackbar.info(t('tags.deleted'))
 }
 
 const startEditingTag = (tagId: number, currentName: string) => {
@@ -234,7 +237,7 @@ const cancelEditingTag = () => {
 
 const updateTagName = async (tagId: number) => {
   if (!editingTagName.value?.trim()?.length) {
-    snackbar.error('Please set a non-empty tag name')
+    snackbar.error(t('tags.emptyName'))
     return
   }
 
@@ -248,7 +251,7 @@ const updateTagName = async (tagId: number) => {
   editingTagId.value = null
   editingTagName.value = ''
   editingTagColor.value = DEFAULT_TAG_COLOR
-  snackbar.info('Updated tag')
+  snackbar.info(t('tags.updated'))
 }
 </script>
 

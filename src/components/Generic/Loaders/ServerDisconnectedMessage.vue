@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useOverlayStore } from "@/store/overlay.store";
 import DiscordInviteButton from '@/components/Generic/Actions/DiscordInviteButton.vue'
 import GithubIssuesButton from '@/components/Generic/Actions/GithubIssuesButton.vue'
+
+const { t } = useI18n()
 
 const appLoaderStore = useOverlayStore();
 const countdown = ref(0)
@@ -44,9 +47,9 @@ onUnmounted(() => {
         >
           wifi_off
         </v-icon>
-        <h1 class="text-h4 font-weight-bold mb-4">Server Disconnected</h1>
+        <h1 class="text-h4 font-weight-bold mb-4">{{ t('disconnected.title') }}</h1>
         <p class="text-body-1 text-medium-emphasis mb-0">
-          Cannot connect to FDM Monster server. Please ensure the server is running and try again.
+          {{ t('disconnected.subtitle') }}
         </p>
 
         <div v-if="appLoaderStore.isRetrying" class="mt-6">
@@ -58,8 +61,8 @@ onUnmounted(() => {
           >
             <v-icon v-if="!appLoaderStore.isTestingConnection" class="mr-2">mdi:mdi-refresh</v-icon>
             <v-icon v-if="appLoaderStore.isTestingConnection" class="mr-2">mdi:mdi-timer</v-icon>
-            <span v-if="appLoaderStore.isTestingConnection">Testing connection</span>
-            <span v-else>Retrying in {{ countdown }}s</span>
+            <span v-if="appLoaderStore.isTestingConnection">{{ t('disconnected.testing') }}</span>
+            <span v-else>{{ t('disconnected.retryingIn', { n: countdown }) }}</span>
           </v-chip>
           <v-progress-linear
             v-if="!appLoaderStore.isTestingConnection"
@@ -90,7 +93,7 @@ onUnmounted(() => {
           class="px-8"
         >
           <v-icon class="mr-2">mdi:mdi-play</v-icon>
-          Retry Now
+          {{ t('disconnected.retryNow') }}
         </v-btn>
       </div>
 
@@ -98,7 +101,7 @@ onUnmounted(() => {
 
       <div class="text-center">
         <p class="text-caption text-medium-emphasis mb-3">
-          Helpful links:
+          {{ t('disconnected.links') }}
         </p>
         <div class="d-flex ga-3 flex-wrap justify-center mb-6">
           <v-btn
@@ -108,11 +111,11 @@ onUnmounted(() => {
             target="_blank"
           >
             <v-icon class="mr-2">menu_book</v-icon>
-            Documentation
+            {{ t('common.documentation') }}
           </v-btn>
 
           <DiscordInviteButton
-            label="Discord Support"
+            :label="t('disconnected.discord')"
             variant="elevated"
           />
 
@@ -124,12 +127,12 @@ onUnmounted(() => {
         </div>
 
         <p class="text-caption text-medium-emphasis mb-3">
-          Common solutions:
+          {{ t('disconnected.solutions') }}
         </p>
         <div class="d-flex flex-wrap justify-center ga-2">
-          <v-chip size="small" variant="outlined">Check server status</v-chip>
-          <v-chip size="small" variant="outlined">Verify network connection</v-chip>
-          <v-chip size="small" variant="outlined">Review server logs</v-chip>
+          <v-chip size="small" variant="outlined">{{ t('disconnected.checkStatus') }}</v-chip>
+          <v-chip size="small" variant="outlined">{{ t('disconnected.checkNetwork') }}</v-chip>
+          <v-chip size="small" variant="outlined">{{ t('disconnected.checkLogs') }}</v-chip>
         </div>
       </div>
     </v-card>

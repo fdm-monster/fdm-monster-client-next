@@ -2,7 +2,7 @@
   <div class="d-flex align-start" style="gap: 12px;">
     <v-icon color="info">help_outline</v-icon>
     <div>
-      <div class="text-body-2 mb-3">{{ message }}</div>
+      <div class="text-body-2 mb-3">{{ message ?? t('actions.needHelp') }}</div>
       <div class="d-flex gap-2 flex-wrap">
         <GithubIssuesButton
           :size="buttonSize"
@@ -20,8 +20,11 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import DiscordInviteButton from '@/components/Generic/Actions/DiscordInviteButton.vue'
 import GithubIssuesButton from '@/components/Generic/Actions/GithubIssuesButton.vue'
+
+const { t } = useI18n()
 
 interface Props {
   message?: string
@@ -32,7 +35,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  message: 'Need help getting started?',
+  message: undefined,
   buttonSize: 'small',
   githubVariant: 'outlined',
   githubColor: 'default',

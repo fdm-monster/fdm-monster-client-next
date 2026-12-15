@@ -87,7 +87,7 @@
         <template #prepend>
           <v-icon>power_off</v-icon>
         </template>
-        Printer is disabled. Enable to receive live updates.
+        {{ t('sideNav.disabledAlert') }}
       </v-alert>
 
       <v-alert
@@ -100,7 +100,7 @@
         <template #prepend>
           <v-icon>wifi_off</v-icon>
         </template>
-        Printer appears offline. Attempting to reconnect...
+        {{ t('sideNav.offlineAlert') }}
       </v-alert>
 
       <v-alert
@@ -114,7 +114,7 @@
           <v-icon>construction</v-icon>
         </template>
         <div>
-          <div class="font-weight-bold">Under Maintenance</div>
+          <div class="font-weight-bold">{{ t('sideNav.underMaintenance') }}</div>
           <div class="text-caption">{{ storedSideNavPrinter.disabledReason }}</div>
         </div>
       </v-alert>
@@ -130,14 +130,14 @@
           <v-icon>warning</v-icon>
         </template>
         <div>
-          <div>Unable to load files from {{ serviceName }}</div>
+          <div>{{ t('sideNav.filesLoadError', { service: serviceName }) }}</div>
           <v-btn
             size="small"
             variant="outlined"
             class="mt-2"
             @click="refreshFiles()"
           >
-            Try Again
+            {{ t('sideNav.tryAgain') }}
           </v-btn>
         </div>
       </v-alert>
@@ -150,7 +150,7 @@
       rounded="lg"
     >
       <v-card-title class="text-subtitle-1 py-3">
-        Quick Actions
+        {{ t('sideNav.quickActions') }}
       </v-card-title>
 
       <v-card-text class="pt-0">
@@ -163,7 +163,7 @@
             @click="togglePrinterConnection()"
           >
             <v-icon start>{{ isOperational ? 'usb_off' : 'usb' }}</v-icon>
-            {{ isOperational ? 'Disconnect' : 'Connect' }}
+            {{ isOperational ? t('sideNav.disconnect') : t('sideNav.connect') }}
           </v-btn>
 
           <v-btn
@@ -173,7 +173,7 @@
             @click="toggleEnabled()"
           >
             <v-icon start>{{ isEnabled ? 'pause' : 'play_arrow' }}</v-icon>
-            {{ isEnabled ? 'Disable' : 'Enable' }}
+            {{ isEnabled ? t('sideNav.disable') : t('sideNav.enable') }}
           </v-btn>
 
           <v-btn
@@ -182,7 +182,7 @@
             @click="refreshSocketState()"
           >
             <v-icon start>refresh</v-icon>
-            Refresh
+            {{ t('sideNav.refresh') }}
           </v-btn>
 
           <v-btn
@@ -192,7 +192,7 @@
             @click="toggleMaintenance()"
           >
             <v-icon start>{{ isUnderMaintenance ? 'build_circle' : 'build' }}</v-icon>
-            {{ isUnderMaintenance ? 'Update' : 'Maintenance' }}
+            {{ isUnderMaintenance ? t('sideNav.updateMaintenance') : t('sideNav.maintenance') }}
           </v-btn>
 
           <v-btn
@@ -201,7 +201,7 @@
             @click="clickSettings()"
           >
             <v-icon start>settings</v-icon>
-            Settings
+            {{ t('sideNav.settings') }}
           </v-btn>
         </div>
       </v-card-text>
@@ -215,7 +215,7 @@
       rounded="lg"
     >
       <v-card-title class="text-subtitle-1 py-3">
-        Print Controls
+        {{ t('sideNav.printControls') }}
       </v-card-title>
 
       <v-card-text class="pt-0">
@@ -229,7 +229,7 @@
             @click="isPaused ? clickResumePrint() : clickPausePrint()"
           >
             <v-icon start>{{ isPaused ? 'play_arrow' : 'pause' }}</v-icon>
-            {{ isPaused ? 'Resume' : 'Pause' }}
+            {{ isPaused ? t('sideNav.resume') : t('sideNav.pause') }}
           </v-btn>
 
           <v-btn
@@ -240,7 +240,7 @@
             @click="clickStopPrint()"
           >
             <v-icon start>stop</v-icon>
-            Cancel Print
+            {{ t('sideNav.cancelPrint') }}
           </v-btn>
         </div>
       </v-card-text>
@@ -254,7 +254,7 @@
       style="min-height: 0;"
     >
       <v-card-title class="d-flex align-center py-3">
-        <span class="text-subtitle-1">Files</span>
+        <span class="text-subtitle-1">{{ t('sideNav.files') }}</span>
         <v-spacer />
         <v-btn
           icon="refresh"
@@ -276,7 +276,7 @@
             @click="fileExplorer.setCurrentPath(''); refreshFiles()"
           >
             <v-icon start>home</v-icon>
-            Root
+            {{ t('sideNav.root') }}
           </v-btn>
           <template
             v-for="(part, index) in breadcrumbParts"
@@ -301,7 +301,7 @@
         <!-- Search Field -->
         <v-text-field
           v-model="fileSearch"
-          placeholder="Search files..."
+          :placeholder="t('sideNav.searchFiles')"
           prepend-inner-icon="search"
           variant="outlined"
           density="compact"
@@ -336,7 +336,7 @@
               folder_open
             </v-icon>
             <div class="text-body-2 text-medium-emphasis">
-              No files found
+              {{ t('sideNav.noFiles') }}
             </div>
           </div>
 
@@ -421,6 +421,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { generateInitials } from '@/shared/noun-adjectives.data'
 import { PrinterRemoteFileService, PrintersService } from '@/backend'
@@ -436,6 +437,8 @@ import {
 import { hasWebInterface } from '@/shared/printer-capabilities.constants'
 import { useDialog } from '@/shared/dialog.composable'
 import { useFileExplorer } from '@/shared/file-explorer.composable'
+
+const { t } = useI18n()
 
 interface TreeNode {
   id: string
@@ -658,7 +661,7 @@ async function refreshSocketState() {
 
 async function clickStopPrint() {
   if (!printerId.value) return
-  if (confirm('Are you sure to cancel the current print job?')) {
+  if (confirm(t('sideNav.confirmCancel'))) {
     await PrintersService.stopPrintJob(printerId.value)
   }
 }
@@ -713,12 +716,12 @@ function getStatusIcon() {
 }
 
 function getStatusText() {
-  if (!isEnabled.value) return 'Disabled'
-  if (!isOnline.value) return 'Offline'
-  if (isPrinting.value && isPaused.value) return 'Paused'
-  if (isPrinting.value) return 'Printing'
-  if (isOperational.value) return 'Ready'
-  return 'Idle'
+  if (!isEnabled.value) return t('printerState.disabled')
+  if (!isOnline.value) return t('printerState.offline')
+  if (isPrinting.value && isPaused.value) return t('printerState.paused')
+  if (isPrinting.value) return t('printerState.printing')
+  if (isOperational.value) return t('printerState.ready')
+  return t('printerState.idle')
 }
 
 function getTreeIcon(item: TreeNode) {

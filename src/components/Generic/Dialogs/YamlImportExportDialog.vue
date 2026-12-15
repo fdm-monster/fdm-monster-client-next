@@ -9,17 +9,17 @@
     <v-card>
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-3">code</v-icon>
-        YAML Import/Export
+        {{ t('yaml.title') }}
       </v-card-title>
 
       <v-tabs v-model="selectedMode">
         <v-tab :value="0">
           <v-icon start>upload</v-icon>
-          Import
+          {{ t('yaml.import') }}
         </v-tab>
         <v-tab :value="1">
           <v-icon start>download</v-icon>
-          Export
+          {{ t('yaml.export') }}
         </v-tab>
       </v-tabs>
 
@@ -30,10 +30,10 @@
             <v-file-input
               v-model="importFile"
               accept=".yaml,.yml"
-              label="Select YAML file"
+              :label="t('setup.selectYaml')"
               prepend-icon="attach_file"
               variant="outlined"
-              hint="Upload a YAML file to import printers, floors, and tags (groups)"
+              :hint="t('yaml.importHint')"
               persistent-hint
               @update:model-value="onFileSelected"
             />
@@ -69,7 +69,7 @@
               @click="uploadAndImportYamlFile()"
             >
               <v-icon start>upload</v-icon>
-              Import YAML Data
+              {{ t('yaml.importButton') }}
             </v-btn>
           </v-window-item>
 
@@ -79,47 +79,47 @@
               <v-expansion-panel>
                 <v-expansion-panel-title>
                   <v-icon class="mr-2">tune</v-icon>
-                  Advanced Options
+                  {{ t('yaml.advanced') }}
                 </v-expansion-panel-title>
                 <v-expansion-panel-text>
                   <div class="text-caption mb-2 text-medium-emphasis">
-                    Select which data to include in the export:
+                    {{ t('yaml.selectData') }}
                   </div>
                   <v-checkbox
                     v-model="exportPrinters"
-                    label="Printers"
+                    :label="t('queueMenu.printers')"
                     hide-details
                     density="comfortable"
                   />
                   <v-checkbox
                     v-model="exportFloors"
-                    label="Floors"
+                    :label="t('pageTitle.settingsSections.floors')"
                     hide-details
                     density="comfortable"
                   />
                   <v-checkbox
                     v-model="exportFloorGrid"
-                    label="Grid Positions"
-                    hint="Automatically includes printers"
+                    :label="t('yaml.gridPositions')"
+                    :hint="t('yaml.gridPositionsHint')"
                     persistent-hint
                     density="comfortable"
                     class="mb-2"
                   />
                   <v-checkbox
                     v-model="exportTags"
-                    label="Tags"
+                    :label="t('printers.headers.tags')"
                     hide-details
                     density="comfortable"
                   />
                   <v-checkbox
                     v-model="exportSettings"
-                    label="Settings"
+                    :label="t('nav.settings')"
                     hide-details
                     density="comfortable"
                   />
                   <v-checkbox
                     v-model="exportUsers"
-                    label="Users"
+                    :label="t('pageTitle.settingsSections.users')"
                     hide-details
                     density="comfortable"
                   />
@@ -131,8 +131,8 @@
 
             <v-textarea
               v-model="notes"
-              label="Notes (optional)"
-              placeholder="Add notes for yourself..."
+              :label="t('yaml.notes')"
+              :placeholder="t('yaml.notesPlaceholder')"
               variant="outlined"
               rows="2"
               auto-grow
@@ -146,7 +146,7 @@
               @click="downloadExportYamlFile()"
             >
               <v-icon start>download</v-icon>
-              Download YAML File
+              {{ t('yaml.download') }}
             </v-btn>
           </v-window-item>
         </v-window>
@@ -158,7 +158,7 @@
           variant="text"
           @click="closeDialog()"
         >
-          Close
+          {{ t('common.close') }}
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -166,6 +166,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed } from 'vue'
 import { dump, load } from 'js-yaml'
 import BaseDialog from './BaseDialog.vue'
@@ -175,6 +176,8 @@ import { ServerPrivateService } from '@/backend/server-private.service'
 import { useDialog } from '@/shared/dialog.composable'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { useFeatureStore } from '@/store/features.store'
+
+const { t } = useI18n()
 
 const featureStore = useFeatureStore()
 const dialog = useDialog(DialogName.YamlImportExport)
@@ -211,8 +214,8 @@ const onFileSelected = async (file: File | File[]) => {
     await validateImportFile()
   } else {
     importSummary.value = null
-    errorMessage.value = 'No file selected'
-    errorDetailedMessage.value = 'Please select a yaml file to import'
+    errorMessage.value = t('setup.noFile')
+    errorDetailedMessage.value = t('setup.selectYamlToImport')
   }
 }
 
@@ -241,7 +244,7 @@ const validateImportFile = async () => {
     const parsed = load(text) as any
 
     if (!parsed || typeof parsed !== 'object') {
-      errorMessage.value = 'Failed to parse yaml file structure'
+      errorMessage.value = t('setup.invalidYaml')
       errorDetailedMessage.value = 'yaml load failed'
       importSummary.value = null
       return
@@ -283,7 +286,7 @@ const downloadExportYamlFile = async () => {
     notes: notes.value
   })
   snackbar.openInfoMessage({
-    title: 'Downloaded the YAML file'
+    title: t('yaml.downloaded')
   })
   notes.value = ''
 }
@@ -292,7 +295,7 @@ const uploadAndImportYamlFile = async () => {
   errorMessage.value = ''
   errorDetailedMessage.value = ''
   if (!importFile.value) {
-    errorMessage.value = 'The import file was not specified'
+    errorMessage.value = t('setup.noFile')
     return
   }
   try {
@@ -323,11 +326,11 @@ const uploadAndImportYamlFile = async () => {
     await ServerPrivateService.uploadAndImportYaml(filteredFile)
     importFile.value = undefined
     snackbar.openInfoMessage({
-      title: 'Imported the YAML file (settings and users excluded)'
+      title: t('yaml.imported')
     })
     closeDialog()
   } catch (e) {
-    errorMessage.value = 'An error occurred during import'
+    errorMessage.value = t('yaml.importError')
     errorDetailedMessage.value = (e as Error).message.toString()
     importFile.value = undefined
   }

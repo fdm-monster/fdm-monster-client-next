@@ -12,4 +12,6 @@ export interface User {
   needsPasswordChange: boolean
   createdAt: string
   roles: string[]
+  // Preferred UI language; null = automatic (browser). Missing on servers without language support.
+  language?: string | null
 }

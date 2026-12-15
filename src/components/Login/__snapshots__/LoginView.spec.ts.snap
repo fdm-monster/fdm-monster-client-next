@@ -82,7 +82,7 @@ exports[`LoginView.vue > renders with the correct structure 1`] = `
               >
                 <!---->
                 
-                 Welcome back! Please enter your details 
+                Welcome back! Please enter your details
                 
               </div>
             </div>
@@ -148,7 +148,7 @@ exports[`LoginView.vue > renders with the correct structure 1`] = `
                 >
                   
                   <label>
-                     Username 
+                    Username
                   </label>
                   <div
                     class="v-input v-input--horizontal v-input--density-default v-theme--light v-locale--is-ltr v-text-field v-input--plain-underlined"
@@ -460,7 +460,7 @@ exports[`LoginView.vue > renders with the correct structure 1`] = `
                   >
                     
                     
-                     Login 
+                    Login
                     
                     
                   </span>
@@ -492,7 +492,7 @@ exports[`LoginView.vue > renders with the correct structure 1`] = `
                   >
                     
                     
-                     Register new account (not enabled) 
+                    Register new account (not enabled) 
                     <i
                       aria-hidden="true"
                       class="right mdi v-icon notranslate v-theme--light v-icon--size-default pl-5"

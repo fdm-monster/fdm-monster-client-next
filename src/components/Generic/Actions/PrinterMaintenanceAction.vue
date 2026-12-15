@@ -13,17 +13,20 @@
       </v-btn>
     </template>
     <template v-slot:default>
-      {{ isPrinterInMaintenance(printer) ? 'Update maintenance' : 'Set maintenance' }}
+      {{ isPrinterInMaintenance(printer) ? t('actions.updateMaintenance') : t('actions.setMaintenance') }}
     </template>
   </v-tooltip>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { PrinterDto } from '@/models/printers/printer.model'
 import { useDialog } from '@/shared/dialog.composable'
 import { DialogName } from '@/components/Generic/Dialogs/dialog.constants'
 import { isPrinterInMaintenance } from '@/shared/printer-state.constants'
 import { PrinterMaintenanceLogService } from '@/backend/printer-maintenance-log.service'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   printer: PrinterDto

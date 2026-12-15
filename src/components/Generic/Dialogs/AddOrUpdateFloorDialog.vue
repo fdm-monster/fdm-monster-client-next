@@ -13,7 +13,7 @@
             size="56"
             >{{ avatarInitials }}</v-avatar
           >
-          {{ printerFloorId ? 'Edit Floor' : 'New Floor' }}
+          {{ printerFloorId ? t('floorDialog.edit') : t('floorDialog.new') }}
         </span>
       </v-card-title>
       <v-card-text>
@@ -29,12 +29,12 @@
                   <v-text-field
                     v-model="formData.name"
                     autofocus
-                    label="Floor name*"
+                    :label="t('floorDialog.name') + '*'"
                     required
                   />
                   <v-text-field
                     v-model="formData.order"
-                    label="Floor order"
+                    :label="t('floorDialog.order')"
                     required
                     type="number"
                   />
@@ -45,18 +45,18 @@
         </v-row>
       </v-card-text>
       <v-card-actions>
-        <em class="text-red"> * indicates required field </em>
+        <em class="text-red"> {{ t('common.requiredHint') }} </em>
         <v-spacer />
         <v-btn
           variant="text"
           @click="closeDialog"
-          >Close</v-btn
+          >{{ t('common.close') }}</v-btn
         >
         <v-btn
           color="blue-darken-1"
           variant="text"
           @click="submit"
-          >{{ printerFloorId ? 'Update' : 'Create' }}</v-btn
+          >{{ printerFloorId ? t('common.update') : t('common.create') }}</v-btn
         >
       </v-card-actions>
     </v-card>
@@ -64,6 +64,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ref, computed } from 'vue'
 import {
   generateInitials,
@@ -79,6 +80,8 @@ import {
   PreCreateFloor
 } from '@/models/floors/floor.model'
 import { useSnackbar } from '@/shared/snackbar.composable'
+
+const { t } = useI18n()
 
 const dialog = useDialog(DialogName.AddOrUpdateFloorDialog)
 const floorStore = useFloorStore()
@@ -97,11 +100,11 @@ const validateFormData = () => {
     !formData.value.name ||
     formData.value.name.length < appConstants.minFloorNameLength
   ) {
-    snackbar.openErrorMessage({ title: 'Invalid floor name' })
+    snackbar.openErrorMessage({ title: t('floorDialog.invalidName') })
     return false
   }
   if (!Number.isInteger(Number(formData.value.order))) {
-    snackbar.openErrorMessage({ title: 'Floor order must be an integer' })
+    snackbar.openErrorMessage({ title: t('floorDialog.invalidOrder') })
     return false
   }
   return true
@@ -122,11 +125,11 @@ const submit = async () => {
       floorId: printerFloorId.value,
       order: floorData.order
     })
-    snackbar.openInfoMessage({ title: `Floor ${floorData.name} updated` })
+    snackbar.openInfoMessage({ title: t('floorDialog.updated', { name: floorData.name }) })
   } else {
     // Create new floor
     await floorStore.createFloor(floorData)
-    snackbar.openInfoMessage({ title: `Floor ${floorData.name} created` })
+    snackbar.openInfoMessage({ title: t('floorDialog.created', { name: floorData.name }) })
     formData.value.name = newRandomNamePair()
     const maxIndex = Math.max(...floorStore.floors.map((f) => f.order)) + 1
     formData.value.order = maxIndex.toString()

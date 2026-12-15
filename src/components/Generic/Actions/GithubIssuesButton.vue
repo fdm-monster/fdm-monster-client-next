@@ -10,11 +10,14 @@
   >
     <v-icon v-if="!iconOnly" class="mr-2">mdi:mdi-github</v-icon>
     <v-icon v-else>mdi:mdi-github</v-icon>
-    <span v-if="!iconOnly">{{ label }}</span>
+    <span v-if="!iconOnly">{{ label ?? t('actions.reportIssue') }}</span>
   </v-btn>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
 interface Props {
   label?: string
   color?: string
@@ -25,7 +28,7 @@ interface Props {
 }
 
 withDefaults(defineProps<Props>(), {
-  label: 'Report Issue on GitHub',
+  label: undefined,
   color: undefined,
   variant: 'tonal',
   size: 'default',

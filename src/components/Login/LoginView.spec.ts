@@ -6,6 +6,7 @@ import Logo from '@/components/Login/Logo.vue'
 import { createPinia } from 'pinia'
 import { createVuetify } from 'vuetify'
 import { createRouter, createWebHistory } from 'vue-router'
+import { i18n } from '@/plugins/i18n'
 
 const pinia = createPinia()
 const vuetify = createVuetify()
@@ -22,7 +23,7 @@ describe('LoginView.vue', () => {
   beforeEach(() => {
     wrapper = mount(LoginView, {
       global: {
-        plugins: [vuetify, pinia, router]
+        plugins: [vuetify, pinia, router, i18n]
       }
     })
   })

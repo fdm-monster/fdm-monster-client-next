@@ -11,19 +11,19 @@
     <v-card min-width="280">
       <v-card-title class="text-subtitle-1">
         <v-icon class="mr-2" size="small">settings</v-icon>
-        Grid Settings
+        {{ t('grid.settings.title') }}
       </v-card-title>
       <v-card-text>
         <v-checkbox
           v-model="largeTilesModel"
-          label="Large tiles"
+          :label="t('grid.settings.largeTiles')"
           density="compact"
           hide-details
           @update:model-value="updateLargeTiles"
         />
         <v-checkbox
           v-model="preferCancelModel"
-          label="Show cancel instead of quick stop"
+          :label="t('grid.settings.preferCancel')"
           density="compact"
           hide-details
           class="mt-2"
@@ -33,7 +33,7 @@
         <v-divider class="my-3" />
 
         <div class="text-caption text-medium-emphasis mb-2">
-          Name Sort Direction
+          {{ t('grid.settings.sortDirection') }}
         </div>
         <v-radio-group
           v-model="sortDirectionModel"
@@ -42,12 +42,12 @@
           @update:model-value="updateSortDirection"
         >
           <v-radio
-            label="Horizontal (left to right)"
+            :label="t('grid.settings.horizontal')"
             value="horizontal"
             density="compact"
           />
           <v-radio
-            label="Vertical (top to bottom)"
+            :label="t('grid.settings.vertical')"
             value="vertical"
             density="compact"
           />
@@ -58,8 +58,11 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { useSettingsStore } from '@/store/settings.store'
+
+const { t } = useI18n()
 
 const settingsStore = useSettingsStore()
 

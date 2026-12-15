@@ -5,7 +5,7 @@
     :items="printerTypes"
     item-title="name"
     item-value="value"
-    :label="label"
+    :label="label ?? t('grid.filterByType')"
     :prepend-inner-icon="prependInnerIcon"
     :prepend-icon="prependIcon"
     :variant="variant"
@@ -20,7 +20,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { PRINTER_TYPES } from '@/shared/printer-types.constants'
+
+const { t } = useI18n()
 
 defineOptions({
   inheritAttrs: false
@@ -39,7 +42,7 @@ withDefaults(defineProps<{
   clearable?: boolean
   hideDetails?: boolean
 }>(), {
-  label: 'Filter by type',
+  label: undefined,
   prependInnerIcon: 'category',
   variant: 'outlined',
   density: 'compact',

@@ -22,15 +22,18 @@
         </v-btn>
       </v-badge>
     </template>
-    <template v-slot:default>Connect USB (OctoPrint only)</template>
+    <template v-slot:default>{{ t('grid.tile.connectUsb') }}</template>
   </v-tooltip>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { PrinterDto } from '@/models/printers/printer.model'
 import { PrintersService } from '@/backend'
 import { usePrinterStateStore } from '@/store/printer-state.store'
 import { hasSerialConnection } from '@/shared/printer-capabilities.constants'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   printer: PrinterDto

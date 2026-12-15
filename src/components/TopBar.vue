@@ -38,7 +38,7 @@
       transition="slide-y-transition"
     >
       <template #activator="{ props }">
-        <v-tooltip location="bottom" :text="username ?? 'Account'">
+        <v-tooltip location="bottom" :text="username ?? t('topBar.account')">
           <template #activator="{ props: tooltipProps }">
             <v-btn
               class="ml-2"
@@ -57,17 +57,29 @@
           v-for="(item, index) in items"
           :key="index"
           :to="item.path"
-          :title="item.title"
+          :title="t(item.titleKey)"
           :prepend-icon="item.icon"
           link
         />
+        <v-menu location="start" open-on-hover>
+          <template #activator="{ props: languageProps }">
+            <v-list-item
+              v-bind="languageProps"
+              prepend-icon="translate"
+              :title="t('language.label')"
+              :subtitle="currentLanguageLabel"
+              data-testid="language-menu"
+            />
+          </template>
+          <LanguageList />
+        </v-menu>
         <v-divider v-if="isDevEnv" />
         <v-list-item v-if="isDevEnv && expiry" disabled>
           <template #prepend>
             <v-icon>schedule</v-icon>
           </template>
           <v-list-item-title class="text-caption">
-            Auth Expiry: {{ expiry }}
+            {{ t('topBar.authExpiry', { expiry }) }}
           </v-list-item-title>
         </v-list-item>
         <v-list-item v-if="isDevEnv" disabled>
@@ -84,10 +96,35 @@
       </v-list>
     </v-menu>
 
+    <!-- Without a logged in user (e.g. login disabled) there is no account menu: show the language on its own -->
+    <v-menu
+      v-else
+      location="bottom right"
+      open-on-hover
+      transition="slide-y-transition"
+    >
+      <template #activator="{ props }">
+        <v-tooltip location="bottom" :text="t('language.label')">
+          <template #activator="{ props: tooltipProps }">
+            <v-btn
+              class="ml-2"
+              variant="tonal"
+              v-bind="mergeProps(props, tooltipProps)"
+              data-testid="language-button"
+            >
+              <v-icon>translate</v-icon>
+              <span class="d-none d-lg-inline ml-2">{{ currentLanguageLabel }}</span>
+            </v-btn>
+          </template>
+        </v-tooltip>
+      </template>
+      <LanguageList />
+    </v-menu>
+
     <TooltipButton
       v-if="authStore.loginRequired === true"
-      tooltip="Go back to login"
-      text="Logout"
+      :tooltip="t('topBar.logoutTooltip')"
+      :text="t('topBar.logout')"
       text-class="d-none d-lg-inline"
       icon="logout"
       variant="tonal"
@@ -111,39 +148,36 @@ import { routeToLogin } from '@/router/utils'
 import { isDevEnv, isProdEnv } from '@/shared/app.constants'
 import { socketState } from "@/shared/socketio.service";
 import { useDevInstanceBadge } from '@/shared/dev-instance-badge.composable'
+import { useI18n } from 'vue-i18n'
+import { SUPPORTED_LANGUAGES } from '@/plugins/i18n'
+import { browserLanguage } from '@/shared/language'
+import LanguageList from '@/components/Generic/LanguageList.vue'
 
 const profileStore = useProfileStore()
 const authStore = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const badge = useDevInstanceBadge()
+const { t } = useI18n()
 
-// Page titles and subtitles based on route
-const pageTitles: Record<string, { title: string; subtitle?: string }> = {
-  'Print Jobs': {
-    title: 'Print Jobs'
-  },
-  'Print Queue': {
-    title: 'Print Queue'
-  },
-  'CameraGridView': {
-    title: 'Cameras'
-  },
-  'PrintersView': {
-    title: 'Printer List'
-  },
-  'PrinterGrid': {
-    title: 'Printer Grid'
-  },
-  'Settings': {
-    title: 'Settings'
-  },
-  "Files": {
-    title: 'Files'
-  },
-  "MaintenanceLogs": {
-    title: 'Maintenance Logs'
-  }
+const languageName = (code: string) => SUPPORTED_LANGUAGES.find((l) => l.code === code)?.name ?? code
+const browserLanguageName = computed(() => languageName(browserLanguage()))
+const currentLanguageLabel = computed(() =>
+  profileStore.language === null
+    ? t('language.automatic', { language: browserLanguageName.value })
+    : languageName(profileStore.language)
+)
+
+// Page title translation keys based on route
+const pageTitles: Record<string, string> = {
+  'Print Jobs': 'pageTitle.printJobs',
+  'Print Queue': 'pageTitle.printQueue',
+  CameraGridView: 'pageTitle.cameras',
+  PrintersView: 'pageTitle.printerList',
+  PrinterGrid: 'pageTitle.printerGrid',
+  Settings: 'pageTitle.settings',
+  Files: 'pageTitle.files',
+  MaintenanceLogs: 'pageTitle.maintenanceLogs'
   // Add more page titles as needed
 }
 
@@ -154,26 +188,30 @@ const pageTitle = computed(() => {
   // Handle settings pages based on path with breadcrumb format
   if (routePath.startsWith('/settings/')) {
     const settingsPageMap: Record<string, string> = {
-      '/settings/floors': 'Settings - Floors',
-      '/settings/printer': 'Settings - Printer',
-      '/settings/emergency-commands': 'Settings - Emergency Commands',
-      '/settings/server-protection': 'Settings - Server Protection',
-      '/settings/user-management': 'Settings - Users',
-      '/settings/account': 'Settings - Account',
-      '/settings/software-upgrade': 'Settings - Software Upgrade',
-      '/settings/diagnostics': 'Settings - Diagnostics',
-      '/settings/experimental': 'Settings - Experimental',
-      '/settings/debug-socket': 'Settings - SocketIO Debug',
-      '/settings/about': 'Settings - About'
+      '/settings/floors': 'floors',
+      '/settings/printer': 'printer',
+      '/settings/emergency-commands': 'emergencyCommands',
+      '/settings/server-protection': 'serverProtection',
+      '/settings/user-management': 'users',
+      '/settings/account': 'account',
+      '/settings/software-upgrade': 'softwareUpgrade',
+      '/settings/diagnostics': 'diagnostics',
+      '/settings/experimental': 'experimental',
+      '/settings/debug-socket': 'debugSocket',
+      '/settings/about': 'about'
     }
-    return settingsPageMap[routePath] || 'Settings'
+    const section = settingsPageMap[routePath]
+    return section
+      ? t('pageTitle.settingsSection', { section: t(`pageTitle.settingsSections.${ section }`) })
+      : t('pageTitle.settings')
   }
 
-  return pageTitles[routeName]?.title || ''
+  const titleKey = pageTitles[routeName]
+  return titleKey ? t(titleKey) : ''
 })
 
 const items = [
-  { title: 'Open Profile', icon: 'mdi:mdi-account', path: '/settings/account' }
+  { titleKey: 'topBar.openProfile', icon: 'mdi:mdi-account', path: '/settings/account' }
 ]
 
 const now = ref(Date.now())
