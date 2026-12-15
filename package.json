@@ -58,7 +58,7 @@
     "@playwright/test": "1.66.0",
     "@sentry/tracing": "7.120.4",
     "@sentry/vite-plugin": "5.4.1",
-    "@sentry/vue": "10.78.0",
+    "@sentry/vue": "10.78.1",
     "@tanstack/vue-query": "5.108.7",
     "@testing-library/vue": "8.1.0",
     "@types/js-yaml": "4.0.9",
