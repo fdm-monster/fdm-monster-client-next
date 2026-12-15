@@ -101,11 +101,124 @@
         </v-btn>
       </v-card-title>
 
+      <!-- Folders -->
+      <v-card-text class="pb-0" data-testid="folder-bar">
+        <div class="d-flex align-center flex-wrap ga-1">
+          <v-icon size="small" class="mr-1">folder_open</v-icon>
+          <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.path">
+            <span v-if="idx > 0" class="text-medium-emphasis">/</span>
+            <v-btn
+              size="small"
+              variant="text"
+              class="px-1 text-none"
+              :disabled="crumb.path === currentFolder"
+              @click="openFolder(crumb.path)"
+            >
+              {{ crumb.name }}
+            </v-btn>
+          </template>
+          <v-spacer />
+          <v-btn size="small" variant="tonal" data-testid="folder-create" @click="createFolder">
+            <v-icon start>create_new_folder</v-icon>
+            New folder
+          </v-btn>
+          <template v-if="currentFolder">
+            <v-btn size="small" variant="text" data-testid="folder-rename" @click="renameCurrentFolder">
+              <v-icon start>drive_file_rename_outline</v-icon>
+              Rename
+            </v-btn>
+            <v-btn size="small" variant="text" color="error" data-testid="folder-delete" @click="deleteCurrentFolder">
+              <v-icon start>folder_delete</v-icon>
+              Delete folder
+            </v-btn>
+          </template>
+        </div>
+        <div v-if="subFolders.length > 0" class="d-flex flex-wrap ga-2 mt-2">
+          <v-chip
+            v-for="folder in subFolders"
+            :key="folder.path"
+            prepend-icon="folder"
+            variant="outlined"
+            @click="openFolder(folder.path)"
+          >
+            {{ folder.name }}
+            <span class="ml-1 text-medium-emphasis">({{ folder.fileCount }})</span>
+          </v-chip>
+        </div>
+      </v-card-text>
+
+      <!-- Bulk actions -->
+      <v-card-text
+        v-if="filteredFiles.length > 0"
+        class="d-flex align-center flex-wrap ga-2 pb-0"
+      >
+        <v-btn
+          color="error"
+          variant="tonal"
+          size="small"
+          :disabled="selectedIds.length === 0 || bulkDeleting"
+          :loading="bulkDeleting && bulkMode === 'selected'"
+          data-testid="bulk-delete-selected"
+          @click="deleteSelectedFiles"
+        >
+          <v-icon start>delete_sweep</v-icon>
+          Delete selected ({{ selectedIds.length }})
+        </v-btn>
+        <v-btn
+          color="primary"
+          variant="tonal"
+          size="small"
+          :disabled="selectedIds.length === 0 || bulkDeleting"
+          data-testid="bulk-move-selected"
+          @click="openMoveDialog"
+        >
+          <v-icon start>drive_file_move</v-icon>
+          Move selected ({{ selectedIds.length }})
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="outlined"
+          size="small"
+          :disabled="bulkDeleting"
+          :loading="bulkDeleting && bulkMode === 'all'"
+          data-testid="bulk-delete-all"
+          @click="deleteAllShownFiles"
+        >
+          <v-icon start>delete_forever</v-icon>
+          {{ searchQuery ? `Delete all matching (${filteredFiles.length})` : currentFolder ? `Delete all in folder (${filteredFiles.length})` : `Delete all files (${filteredFiles.length})` }}
+        </v-btn>
+        <v-btn
+          v-if="selectedIds.length > 0"
+          variant="text"
+          size="small"
+          :disabled="bulkDeleting"
+          @click="selectedIds = []"
+        >
+          Clear selection
+        </v-btn>
+        <v-progress-linear
+          v-if="bulkDeleting"
+          :model-value="bulkProgress.total ? (bulkProgress.done / bulkProgress.total) * 100 : 0"
+          color="error"
+          height="20"
+          class="mt-2"
+        >
+          <template #default>
+            <div class="text-caption">
+              Deleting {{ bulkProgress.done }} / {{ bulkProgress.total }}
+            </div>
+          </template>
+        </v-progress-linear>
+      </v-card-text>
+
       <v-card-text>
         <v-data-table
+          v-model="selectedIds"
           :headers="headers"
           :items="filteredFiles"
           :loading="loading"
+          item-value="fileStorageId"
+          show-select
           class="files-table"
           loading-text="Loading files..."
           no-data-text="No files found"
@@ -124,6 +237,11 @@
               <div class="text-caption text-medium-emphasis">
                 {{ item.fileFormat.toUpperCase() }} •
                 {{ formatFileSize(item.fileSize) }}
+                <template v-if="folderOf(item) !== currentFolder">
+                  •
+                  <v-icon size="x-small">folder</v-icon>
+                  {{ folderOf(item) || 'All files' }}
+                </template>
               </div>
             </div>
           </template>
@@ -356,6 +474,30 @@
       :file="selectedFile"
     />
 
+    <v-dialog v-model="moveDialog" max-width="480">
+      <v-card>
+        <v-card-title>Move {{ selectedIds.length }} file(s)</v-card-title>
+        <v-card-text>
+          <v-combobox
+            v-model="moveTarget"
+            :items="folderPaths"
+            label="Destination folder"
+            hint="Pick a folder or type a new one, e.g. Navidad/Árboles. Leave empty for All files."
+            persistent-hint
+            clearable
+            autofocus
+            data-testid="move-target"
+            @keyup.enter="moveSelectedFiles"
+          />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="moveDialog = false">Cancel</v-btn>
+          <v-btn color="primary" :loading="moving" data-testid="move-confirm" @click="moveSelectedFiles">Move</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <QueueFileDialog
       v-model="queueDialog"
       :file="selectedFileForQueue"
@@ -367,8 +509,21 @@
 import { ref, computed, onMounted } from 'vue'
 import {
   FileStorageService,
-  type FileMetadata
+  type FileMetadata,
+  type VirtualDirectory
 } from '@/backend/file-storage.service'
+import {
+  ROOT_FOLDER,
+  allFolderPaths,
+  childFolders,
+  folderBreadcrumbs,
+  folderName,
+  folderOf,
+  isInFolder,
+  joinFolder,
+  parentFolder,
+  validateFolderName
+} from '@/utils/virtual-folders.util'
 import { usePrinterStore } from '@/store/printer.store'
 import { useSnackbar } from '@/shared/snackbar.composable'
 import { formatFileSize } from '@/utils/file-size.util'
@@ -395,6 +550,10 @@ const uploadProgress = ref<
 >([])
 const fileInput = ref<HTMLInputElement | null>(null)
 const analyzingFiles = ref<Set<string>>(new Set())
+const selectedIds = ref<string[]>([])
+const bulkDeleting = ref(false)
+const bulkMode = ref<'selected' | 'all' | null>(null)
+const bulkProgress = ref({ done: 0, total: 0 })
 
 const headers = [
   { title: '', key: 'thumbnail', sortable: false, width: '80px' },
@@ -412,12 +571,31 @@ const headers = [
 
 const totalCount = computed(() => files.value.length)
 
+const directories = ref<VirtualDirectory[]>([])
+const currentFolder = ref(ROOT_FOLDER)
+const moveDialog = ref(false)
+const moveTarget = ref<string | null>(null)
+const moving = ref(false)
+
+const filePaths = computed(() => files.value.map(folderOf))
+const folderPaths = computed(() => allFolderPaths(filePaths.value, directories.value.map((d) => d.path)))
+const subFolders = computed(() => childFolders(currentFolder.value, folderPaths.value, filePaths.value))
+const breadcrumbs = computed(() => folderBreadcrumbs(currentFolder.value))
+
+// Without a search only the files directly in the current folder are shown;
+// a search also looks inside its sub-folders.
+const filesInView = computed(() =>
+  searchQuery.value
+    ? files.value.filter((file) => isInFolder(folderOf(file), currentFolder.value))
+    : files.value.filter((file) => folderOf(file) === currentFolder.value)
+)
+
 const filteredFiles = computed(() => {
   if (!searchQuery.value) {
-    return files.value
+    return filesInView.value
   }
   const query = searchQuery.value.toLowerCase()
-  return files.value.filter(
+  return filesInView.value.filter(
     (file) =>
       file.fileName.toLowerCase().includes(query) ||
       file.fileHash.toLowerCase().includes(query) ||
@@ -433,13 +611,132 @@ onMounted(async () => {
 const loadFiles = async () => {
   loading.value = true
   try {
-    const response = await FileStorageService.listFiles()
+    const [response] = await Promise.all([FileStorageService.listFiles(), loadDirectories()])
     files.value = response.files
   } catch (error) {
     console.error('Failed to load files:', error)
     snackbar.error('Failed to load files')
   } finally {
     loading.value = false
+  }
+}
+
+const loadDirectories = async () => {
+  try {
+    directories.value = (await FileStorageService.listVirtualDirectories()).directories
+  } catch (error) {
+    // Servers without virtual directory support: folders only come from file paths
+    console.debug('Failed to load virtual directories:', error)
+    directories.value = []
+  }
+}
+
+const openFolder = (path: string) => {
+  currentFolder.value = path
+  selectedIds.value = []
+}
+
+const askFolderName = (message: string, current = ''): string | null => {
+  const name = prompt(message, current)
+  if (name === null) return null
+  const error = validateFolderName(name)
+  if (error) {
+    snackbar.error(error)
+    return null
+  }
+  return name.trim()
+}
+
+const createFolder = async () => {
+  const name = askFolderName(currentFolder.value ? `New folder inside "${ currentFolder.value }"` : 'New folder name')
+  if (!name) return
+  const path = joinFolder(currentFolder.value, name)
+  if (folderPaths.value.includes(path)) {
+    snackbar.error(`Folder "${ path }" already exists`)
+    return
+  }
+  try {
+    await FileStorageService.createVirtualDirectory(path)
+    await loadDirectories()
+    snackbar.info(`Created folder ${ path }`)
+  } catch (error) {
+    console.error('Failed to create folder:', error)
+    snackbar.error('Failed to create folder')
+  }
+}
+
+const renameCurrentFolder = async () => {
+  const from = currentFolder.value
+  const name = askFolderName(`Rename folder "${ from }"`, folderName(from))
+  if (!name || name === folderName(from)) return
+  const to = joinFolder(parentFolder(from), name)
+  try {
+    const result = await FileStorageService.renameVirtualDirectory(from, to)
+    currentFolder.value = to
+    await loadFiles()
+    snackbar.info(`Renamed to ${ to } (${ result.movedFiles } file(s))`)
+  } catch (error: any) {
+    console.error('Failed to rename folder:', error)
+    snackbar.error(error?.response?.status === 409 ? `Folder "${ to }" already exists` : 'Failed to rename folder')
+  }
+}
+
+const deleteCurrentFolder = async () => {
+  const folder = currentFolder.value
+  const fileCount = files.value.filter((file) => isInFolder(folderOf(file), folder)).length
+  if (fileCount > 0) {
+    snackbar.error(`Folder "${ folder }" contains ${ fileCount } file(s). Move or delete them first.`)
+    return
+  }
+  if (!confirm(`Delete folder "${ folder }" and its empty sub-folders?`)) return
+
+  const marker = directories.value.find((d) => d.path === folder)
+  try {
+    if (marker) {
+      await FileStorageService.deleteVirtualDirectory(marker.markerId)
+    }
+    openFolder(parentFolder(folder))
+    await loadDirectories()
+    snackbar.info(`Deleted folder ${ folder }`)
+  } catch (error) {
+    console.error('Failed to delete folder:', error)
+    snackbar.error('Failed to delete folder')
+  }
+}
+
+const openMoveDialog = () => {
+  moveTarget.value = currentFolder.value || null
+  moveDialog.value = true
+}
+
+const moveSelectedFiles = async () => {
+  const ids = [...selectedIds.value]
+  if (ids.length === 0 || moving.value) return
+
+  const target = (moveTarget.value ?? '').trim().replace(/^\/+|\/+$/g, '')
+  const invalid = target ? target.split('/').map(validateFolderName).find((e) => e) : null
+  if (invalid) {
+    snackbar.error(invalid)
+    return
+  }
+
+  moving.value = true
+  try {
+    const result = await FileStorageService.moveFiles(ids, target)
+    moveDialog.value = false
+    selectedIds.value = []
+    await loadFiles()
+    const destination = target || 'All files'
+    if (result.failedCount > 0) {
+      snackbar.error(`Moved ${ result.successCount } file(s) to ${ destination }, ${ result.failedCount } failed`)
+    } else {
+      snackbar.info(`Moved ${ result.successCount } file(s) to ${ destination }`)
+    }
+  } catch (error) {
+    console.error('Failed to move files:', error)
+    snackbar.error('Failed to move files')
+  } finally {
+    moving.value = false
   }
 }
 
@@ -461,6 +758,76 @@ const deleteFile = async (file: FileMetadata) => {
     console.error('Failed to delete file:', error)
     snackbar.error('Failed to delete file')
   }
+}
+
+const BULK_DELETE_CONCURRENCY = 4
+
+const deleteFilesInBulk = async (ids: string[]) => {
+  if (ids.length === 0) return
+
+  bulkDeleting.value = true
+  bulkProgress.value = { done: 0, total: ids.length }
+  const failed: string[] = []
+  const queue = [...ids]
+
+  const worker = async () => {
+    while (queue.length > 0) {
+      const id = queue.shift()!
+      try {
+        await FileStorageService.deleteFile(id)
+      } catch (error) {
+        console.error(`Failed to delete file ${id}:`, error)
+        failed.push(id)
+      } finally {
+        bulkProgress.value.done++
+      }
+    }
+  }
+
+  try {
+    await Promise.all(
+      Array.from({ length: Math.min(BULK_DELETE_CONCURRENCY, ids.length) }, worker)
+    )
+  } finally {
+    bulkDeleting.value = false
+    bulkMode.value = null
+  }
+
+  const deleted = ids.length - failed.length
+  if (failed.length === 0) {
+    snackbar.info(`Deleted ${deleted} file(s)`)
+  } else {
+    snackbar.error(`Deleted ${deleted} file(s), ${failed.length} failed`)
+  }
+
+  // Keep only the failed ones selected so they can be retried
+  selectedIds.value = failed
+  await loadFiles()
+}
+
+const deleteSelectedFiles = async () => {
+  const ids = [...selectedIds.value]
+  if (ids.length === 0) return
+  if (!confirm(`Delete ${ids.length} selected file(s)? This cannot be undone.`)) {
+    return
+  }
+  bulkMode.value = 'selected'
+  await deleteFilesInBulk(ids)
+}
+
+const deleteAllShownFiles = async () => {
+  const ids = filteredFiles.value.map((f) => f.fileStorageId)
+  if (ids.length === 0) return
+  const scope = searchQuery.value
+    ? `all ${ids.length} file(s) matching "${searchQuery.value}"`
+    : currentFolder.value
+      ? `all ${ids.length} file(s) in folder "${currentFolder.value}"`
+      : `ALL ${ids.length} file(s) in storage`
+  if (!confirm(`Delete ${scope}? This cannot be undone.`)) {
+    return
+  }
+  bulkMode.value = 'all'
+  await deleteFilesInBulk(ids)
 }
 
 const analyzeFile = async (file: FileMetadata) => {
@@ -536,7 +903,10 @@ const uploadFiles = async (filesToUpload: File[]) => {
     const file = filesToUpload[i]
     try {
       // Upload to the file upload endpoint using service
-      await FileStorageService.uploadFile(file)
+      const uploaded = await FileStorageService.uploadFile(file)
+      if (currentFolder.value && uploaded?.fileStorageId) {
+        await FileStorageService.moveFiles([uploaded.fileStorageId], currentFolder.value)
+      }
 
       uploadProgress.value[i].percent = 100
       snackbar.info(`Uploaded ${file.name}`)
