@@ -1,4 +1,5 @@
 import { BaseService } from '@/backend/base.service'
+import { downloadFileByBlob } from '@/utils/download-file.util'
 
 export interface ThumbnailInfo {
   index: number
@@ -67,6 +68,12 @@ export class FileStorageService extends BaseService {
       }
     })
     return response.data
+  }
+
+  static async downloadFile(fileStorageId: string, fileName: string): Promise<void> {
+    const path = `/api/v2/file-storage/${ fileStorageId }/download`
+    const response = await this.getDownload(path)
+    downloadFileByBlob(response.data, fileName)
   }
 
   static async getThumbnailBase64(fileStorageId: string, index: number = 0): Promise<string> {
