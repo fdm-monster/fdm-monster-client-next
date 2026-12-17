@@ -226,10 +226,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/helper-string-parser@npm:^8.1.5":
-  version: 8.1.5
-  resolution: "@babel/helper-string-parser@npm:8.1.5"
-  checksum: 10c0/5867a3d68c5ed8aeeaec32507f4bf6e637a6aadf5811d3a2b1bdabb424e97e35e2061b1b2b9da01b5c578fa022d3cd785ae51263241e0b47176b24b87c6be009
+"@babel/helper-string-parser@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/helper-string-parser@npm:8.1.8"
+  checksum: 10c0/e68c4b17f7af25b91b17036741ffc9d1b31242ddfe0a3f1fbefb8cd9779cc3f31e026f1a8b3c2f8f3a7ec99e9a11e91c23356716494b54bf3a543be40b1dafa6
   languageName: node
   linkType: hard
 
@@ -275,10 +275,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/helper-validator-identifier@npm:^8.1.5":
-  version: 8.1.5
-  resolution: "@babel/helper-validator-identifier@npm:8.1.5"
-  checksum: 10c0/9654cd087ec3026f3f186e1675f0bda335dc6d614499a350299ef13d7fd5e8d767d4ef7bcbaa46cb7f7180db44bd25f3020bc1a6930bc0b4f333a5fda0cd6028
+"@babel/helper-validator-identifier@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/helper-validator-identifier@npm:8.1.8"
+  checksum: 10c0/5096d6cac884fcaa4988e3ab5189e6226236ecb752a33af0249f129254696c07b7888408750b7ae2a1820378af9143fabfb2e0fa570e1a02f46a608da851b18c
   languageName: node
   linkType: hard
 
@@ -403,13 +403,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/types@npm:8.1.6":
-  version: 8.1.6
-  resolution: "@babel/types@npm:8.1.6"
+"@babel/types@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@babel/types@npm:8.1.8"
   dependencies:
-    "@babel/helper-string-parser": "npm:^8.1.5"
-    "@babel/helper-validator-identifier": "npm:^8.1.5"
-  checksum: 10c0/09d783a7ea5c553dba1f6ccdb349037f89b2274d85970f60bff56275f55394b57237d7bae12d260fbdfa4f0670c0fc736007b25d198c41cfc3e14ef52af1ab3e
+    "@babel/helper-string-parser": "npm:^8.1.8"
+    "@babel/helper-validator-identifier": "npm:^8.1.8"
+  checksum: 10c0/c57bc6683fadbf6d5d19ce7a65ca879ae12221bbcd780c61599e951f20639913ba636e0651b0f5635bb0a97da27f3360748ac6bfc07d82f1ef0d2ffee91a1935
   languageName: node
   linkType: hard
 
@@ -900,7 +900,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@fdm-monster/client-next@workspace:."
   dependencies:
-    "@babel/types": "npm:8.1.6"
+    "@babel/types": "npm:8.1.8"
     "@hey-api/client-axios": "npm:0.9.1"
     "@hey-api/openapi-ts": "npm:0.99.0"
     "@mdi/font": "npm:7.4.47"
