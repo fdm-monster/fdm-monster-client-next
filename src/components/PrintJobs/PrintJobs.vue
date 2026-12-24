@@ -421,6 +421,19 @@
                 </v-tooltip>
               </v-btn>
               <v-btn
+                icon="library_add"
+                size="small"
+                variant="text"
+                color="primary"
+                :loading="addingCopyJobId === item.jobId"
+                @click="addCopy(item.printerId, item.jobId)"
+              >
+                <v-icon>library_add</v-icon>
+                <v-tooltip activator="parent" location="top">
+                  Add a copy
+                </v-tooltip>
+              </v-btn>
+              <v-btn
                 icon="delete"
                 size="small"
                 variant="text"
@@ -773,6 +786,19 @@
               </v-chip>
             </template>
           </v-select>
+
+          <v-text-field
+            v-model.number="copiesToQueue"
+            type="number"
+            label="Copies per printer"
+            :min="1"
+            :max="MAX_QUEUE_COPIES"
+            prepend-inner-icon="library_add"
+            variant="outlined"
+            density="comfortable"
+            class="mt-4"
+            :rules="[copiesRule]"
+          />
         </v-card-text>
 
         <v-divider/>
@@ -922,6 +948,7 @@ import { onMounted, ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { PrintJobService, type PrintJobDto, type PrintJobSearchPagedParams } from '@/backend/print-job.service'
 import { PrintQueueService } from '@/backend/print-queue.service'
+import { useInvalidateGlobalQueue } from '@/queries/global-queue.query'
 import { useFloorStore } from '@/store/floor.store'
 import { useDebounceFn } from '@vueuse/core'
 import { usePrinterStore } from '@/store/printer.store'
@@ -1002,6 +1029,12 @@ const showAddToQueueDialog = ref(false)
 const jobToQueue = ref<PrintJobDto | null>(null)
 const selectedPrintersForQueue = ref<number[]>([])
 const addingToQueue = ref(false)
+const MAX_QUEUE_COPIES = 50
+const copiesToQueue = ref(1)
+const copiesRule = (v: number) =>
+  (Number.isInteger(v) && v >= 1 && v <= MAX_QUEUE_COPIES) || `Between 1 and ${ MAX_QUEUE_COPIES }`
+const addingCopyJobId = ref<number | null>(null)
+const invalidateGlobalQueue = useInvalidateGlobalQueue()
 
 // Submit to printer confirmation
 const showSubmitToPrinterDialog = ref(false)
@@ -1265,6 +1298,21 @@ const loadQueue = async () => {
     queueCount.value = 0
   } finally {
     loadingQueue.value = false
+  }
+}
+
+const addCopy = async (printerId: number, jobId: number) => {
+  addingCopyJobId.value = jobId
+  try {
+    await PrintQueueService.addCopies(printerId, jobId, 1)
+    info('Copy Added', 'One more copy was added to the queue')
+    await loadQueue()
+    await invalidateGlobalQueue()
+  } catch (err: any) {
+    console.error('Failed to add a copy:', err)
+    error('Add Copy Failed', err?.response?.data?.message || 'Failed to add a copy to the queue')
+  } finally {
+    addingCopyJobId.value = null
   }
 }
 
@@ -1708,6 +1756,7 @@ const cancelDelete = () => {
 const handleAddToQueue = (job: PrintJobDto) => {
   jobToQueue.value = job
   selectedPrintersForQueue.value = []
+  copiesToQueue.value = 1
   showAddToQueueDialog.value = true
 }
 
@@ -1716,10 +1765,23 @@ const confirmAddToQueue = async () => {
 
   addingToQueue.value = true
   try {
-    // Add the job to queue for each selected printer
+    const job = jobToQueue.value
+    const copies = copiesToQueue.value
+    if (copiesRule(copies) !== true) return
+
+    // The job itself goes to its own printer (or the first one when it has none); every other printer and every
+    // extra copy gets a new job with the same file
+    let originalQueued = job.status === 'QUEUED'
     for (const printerId of selectedPrintersForQueue.value) {
-      await PrintQueueService.addToQueue(printerId, jobToQueue.value.id)
+      if (!originalQueued && (!job.printerId || job.printerId === printerId)) {
+        await PrintQueueService.addToQueue(printerId, job.id)
+        originalQueued = true
+        if (copies > 1) await PrintQueueService.addCopies(printerId, job.id, copies - 1)
+      } else {
+        await PrintQueueService.addCopies(printerId, job.id, copies)
+      }
     }
+    await invalidateGlobalQueue()
 
     info(
       'Job Added to Queue',
