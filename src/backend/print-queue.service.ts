@@ -1,5 +1,6 @@
 import { BaseService } from '@/backend/base.service'
 import { ServerApi } from '@/backend/server.api'
+import type { ThumbnailInfo } from '@/backend/file-storage.service'
 
 export interface QueuedJob {
   id: number
@@ -22,11 +23,47 @@ export interface GlobalQueueResponse {
     createdAt: Date
     estimatedTimeSeconds?: number
     filamentGrams?: number
+    filamentColors?: string[] | null
+    filamentType?: string | null
+    fileStorageId?: string | null
+    thumbnails?: ThumbnailInfo[]
   }>
   page: number
   pageSize: number
   totalCount: number
   totalPages: number
+}
+
+export interface FilamentSlot {
+  tool: number
+  color: string | null
+  type: string | null
+  grams: number | null
+}
+
+export interface LoadedFilament {
+  head: number
+  loaded: boolean
+  type: string | null
+  color: string | null
+  vendor: string | null
+}
+
+export type FilamentMappingDto =
+  | { supported: false }
+  | {
+      supported: true
+      machineType: string
+      loaded: LoadedFilament[]
+      required: FilamentSlot[]
+      suggested: { tool: number; head: number | null }[]
+    }
+
+export interface FilamentMapStartOptions {
+  mapTable: [number, number][]
+  bedLevel: boolean
+  flowCalibrate: boolean
+  timelapse: boolean
 }
 
 export interface PrinterQueueResponse {
@@ -76,9 +113,21 @@ export class PrintQueueService extends BaseService {
     return this.post<{ message: string; printerId: number; nextJob: QueuedJob | null }>(path)
   }
 
-  static async submitToPrinter(jobId: number, printerId: number): Promise<{ message: string; jobId: number; printerId: number }> {
+  static async submitToPrinter(
+    jobId: number,
+    printerId: number,
+    filamentMap?: FilamentMapStartOptions
+  ): Promise<{ message: string; jobId: number; printerId: number }> {
     const path = `${ServerApi.printQueueRoute}/${printerId}/submit/${jobId}`
-    return this.post<{ message: string; jobId: number; printerId: number }>(path)
+    return this.post<{ message: string; jobId: number; printerId: number }>(path, filamentMap ? { filamentMap } : undefined)
+  }
+
+  /**
+   * Tool -> tool head mapping info (Snapmaker U1); `supported` is false for other printers.
+   */
+  static async getFilamentMapping(printerId: number, jobId: number): Promise<FilamentMappingDto> {
+    const path = `${ServerApi.printQueueRoute}/${printerId}/filament-mapping/${jobId}`
+    return this.get<FilamentMappingDto>(path)
   }
 
   static async createJobFromFile(printerId: number, fileStorageId: string, position?: number): Promise<PrinterQueueResponse> {

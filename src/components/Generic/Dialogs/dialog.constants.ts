@@ -26,4 +26,6 @@ export enum DialogName {
   PrintJobDetailsDialog = "PrintJobDetailsDialog",
   // Dialog for viewing job thumbnails with navigation for multiple images
   JobThumbnailViewer = "JobThumbnailViewer",
+  // Dialog for choosing the tool head of every filament before printing on a Snapmaker U1
+  FilamentMapDialog = "FilamentMapDialog",
 }
